@@ -1,0 +1,5 @@
+# zappa
+zappa_settings*
+Pipfile*
+env2/
+__pycache__/

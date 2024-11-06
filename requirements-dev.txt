@@ -1,0 +1,4 @@
+-r requirements.txt  # Includes all production dependencies
+
+# Development dependencies
+pylint==2.16.0
