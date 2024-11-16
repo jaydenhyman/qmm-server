@@ -5,4 +5,4 @@ sympy==1.11.1
 networkx==2.6.3
 pandas==2.2.3
 numpy==1.26.4
-qmm-core==0.2.23
+qmm-core==0.2.33

@@ -1,44 +1,44 @@
 # QMM Server
 
-## Dependencies
+## Option 1: Fast setup with uv (Recommended)
 
-- Python (install from https://www.python.org/downloads/). Compatible with python versions 3.9+.
-
-First, install the QMM package:
+First, install Python 3.9 or higher using uv:
 
 ```sh
-cd path/to/qmm
-pip install -e .
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+uv python install 3.10
+uv python pin 3.10
 ```
 
-## Setup
-
-Then set up the server:
-
-For Windows:
+Then set up the project:
 
 ```sh
-cd C:\Users\uqjhyman\Documents\dgb-server
-pip install virtualenv
-virtualenv venv
-venv\Scripts\activate
-pip install -r requirements.txt
+cd "path/to/qmm-server/folder"
 ```
 
-For MacOS/Linux:
-
 ```sh
-cd "path_to_folder"
-pip install virtualenv
-virtualenv venv
-source venv/bin/activate
-pip install -r requirements.txt
+uv venv
+.venv\Scripts\activate
+uv pip install -r requirements.txt
 ```
 
-## Run
+```sh
+uv run python qmm_api.py
+```
 
 ```sh
-python3 qmm_api.py
+uv pip list          # List installed packages
+uv pip freeze        # Export dependencies
+uv pip tree          # View dependency tree
+uv pip check         # Verify dependencies are compatible
+```
+
+For development options:
+
+```sh
+export FLASK_APP=qmm_api.py
+export FLASK_ENV=development  # Optional, for enabling debug mode
+flask run
 ```
 
 ## Development
@@ -47,21 +47,13 @@ python3 qmm_api.py
 pip install -r requirements-dev.txt
 ```
 
-Or, for more options (not necessary):
-
-```sh
-export FLASK_APP=qmm_api.py
-export FLASK_ENV=development  # Optional, for enabling debug mode
-flask run
-```
-
 ## Deployment
 
 Remote deployment. For accessing the API remotely. This is not needed if running the API locally.
 
 ### Using Zappa on AWS
 
-https://github.com/zappa/Zappa
+<https://github.com/zappa/Zappa>
 
 #### Setup
 
