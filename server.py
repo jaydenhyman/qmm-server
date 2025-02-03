@@ -517,7 +517,7 @@ def predictions_effects_simulations():
     G = qmm.define_state_space(G)
     t1 = float(request.json.get('t1', 0.8))
     t2 = float(request.json.get('t2', 1))
-    result = qmm.sign_determinacy_effects(G)
+    result = qmm.simulation_effects(G)
     df = qmm.table_of_predictions(result, t1=t1, t2=t2,
                                 index=qmm.get_nodes(G, 'state') + qmm.get_nodes(G, 'output'),
                                 columns=qmm.get_nodes(G, 'state') + qmm.get_nodes(G, 'input'))

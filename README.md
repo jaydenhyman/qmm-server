@@ -6,8 +6,8 @@ First, install Python 3.9 or higher using uv:
 
 ```sh
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-uv python install 3.10
-uv python pin 3.10
+uv python install 3.9
+uv python pin 3.9
 ```
 
 Then set up the project:
