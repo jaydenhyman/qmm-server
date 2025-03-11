@@ -28,7 +28,7 @@ uv sync
 uv run qmm
 ```
 
-If there are dependency issues, run::
+If there are dependency issues, run:
 
 ```sh
 cd "C:\Users\uqjhyman\Documents\qmm-server"
