@@ -1,8 +1,0 @@
-Flask==2.3.2
-flask-restplus==0.13.0
-flask-cors==3.0.10
-sympy==1.11.1
-networkx==2.6.3
-pandas==2.2.3
-numpy==1.26.4
-qmm-core==0.2.33

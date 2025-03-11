@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=42", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qmm-server"
+version = "0.1.0"
+description = "QMM Server"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "qmm-core==0.3.10",
+    "Flask==2.3.2",
+    "flask-restplus==0.13.0",
+    "flask-cors==3.0.10",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pylint==2.16.0",
+    "werkzeug==3.0.4",
+]
+
+[tool.setuptools]
+py-modules = ["server"]
+
+# Scripts section for uv run command
+[project.scripts]
+qmm = "server:app.run"
+
+# Define the main entry point for running the server
+[project.entry-points.console_scripts]
+qmm-server = "server:app.run" 

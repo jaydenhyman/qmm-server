@@ -3,3 +3,4 @@ zappa_settings*
 Pipfile*
 env2/
 __pycache__/
+.venv/

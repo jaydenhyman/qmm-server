@@ -1,4 +1,0 @@
--r requirements.txt  # Includes all production dependencies
-
-# Development dependencies
-werkzeug==3.0.4
