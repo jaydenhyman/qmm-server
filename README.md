@@ -1,8 +1,8 @@
 # QMM Server
 
-## Getting Started
+## Getting started
 
-Install UV package manager:
+Install uv package manager:
 
 Windows
 
@@ -18,16 +18,23 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 Install Python:
 
-```sh
-uv python install 3.10
-uv python pin 3.10
-```
-
 Run the server:
 
 ```sh
-cd "C:\Users\uqjhyman\Documents\qmm-server"
+cd "path/to/qmm-server/folder"
+uv python install 3.10
+uv python pin 3.10
 uv sync
+uv run qmm
+```
+
+If there are dependency issues, run::
+
+```sh
+cd "C:\Users\uqjhyman\Documents\qmm-server"
+uv python install 3.10
+uv python pin 3.10
+uv sync --no-cache
 uv run qmm
 ```
 
