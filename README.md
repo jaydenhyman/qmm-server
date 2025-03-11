@@ -12,12 +12,13 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 
 Mac and Linux
 
-```
-# Linux/macOS
+```sh
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-```{python}
+Install Python:
+
+```sh
 uv python install 3.10
 uv python pin 3.10
 ```
@@ -30,7 +31,7 @@ uv sync
 uv run qmm
 ```
 
-## Deploying a remove server
+## Deploying a remote server
 
 Remote deployment for accessing the API remotely. Not needed if running locally.
 
@@ -38,7 +39,7 @@ Remote deployment for accessing the API remotely. Not needed if running locally.
 
 <https://github.com/zappa/Zappa>
 
-#### Basic Commands
+#### Basic commands
 
 ```sh
 # Setup and Deploy
