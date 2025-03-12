@@ -33,7 +33,7 @@ uv run server
 Install Jupyter and create a kernel:
 
 ```sh
-cd "C:\Users\uqjhyman\Documents\qmm-server"
+cd "path/to/qmm-server-folder"
 uv python install 3.10
 uv python pin 3.10
 uv sync
