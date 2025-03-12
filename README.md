@@ -33,7 +33,7 @@ uv run server
 Install Jupyter and create a kernel:
 
 ```sh
-cd "path/to/qmm-server-folder"
+cd "C:\Users\uqjhyman\Documents\qmm-server"
 uv python install 3.10
 uv python pin 3.10
 uv sync
@@ -42,6 +42,14 @@ uv run jupyter lab
 ```
 
 When creating a new notebook, select the "QMM Environment" kernel.
+
+## Dependency issues
+
+Run the following if there are dependency issues:
+
+```sh
+uv sync --no-cache
+```
 
 ## Deploying a remote server
 
