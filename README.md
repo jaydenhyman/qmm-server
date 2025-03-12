@@ -1,8 +1,6 @@
 # QMM Server
 
-## Getting started
-
-Install uv package manager:
+## Install package manager
 
 Windows
 
@@ -16,27 +14,34 @@ Mac and Linux
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
+## Running server
+
 Install Python:
 
 Run the server:
 
 ```sh
-cd "path/to/qmm-server/folder"
+cd "path/to/qmm-server-folder"
 uv python install 3.10
 uv python pin 3.10
 uv sync
-uv run qmm
+uv run server
 ```
 
-If there are dependency issues, run:
+## Using Jupyter
+
+Install Jupyter and create a kernel:
 
 ```sh
-cd "C:\Users\uqjhyman\Documents\qmm-server"
+cd "path/to/qmm-server-folder"
 uv python install 3.10
 uv python pin 3.10
-uv sync --no-cache
-uv run qmm
+uv sync
+uv run python -m ipykernel install --user --name qmm --display-name "QMM Environment"
+uv run jupyter lab
 ```
+
+When creating a new notebook, select the "QMM Environment" kernel.
 
 ## Deploying a remote server
 
