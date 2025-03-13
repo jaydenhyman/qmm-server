@@ -19,7 +19,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 Install Python, dependencies and run the server:
 
 ```sh
-cd "path/to/qmm-server-folder"
+cd "path/to/qmm-server/folder"
 uv python install 3.10
 uv python pin 3.10
 uv sync
@@ -33,7 +33,7 @@ Open *Digraph Builder* sidebar and refresh window.
 Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
 
 ```sh
-cd "path/to/qmm-server-folder"
+cd "path/to/qmm-server/folder"
 uv python install 3.10
 uv python pin 3.10
 uv sync
