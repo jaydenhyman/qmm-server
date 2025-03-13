@@ -9,7 +9,7 @@ description = "QMM Server"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
-    "qmm-core==0.3.15",
+    "qmm-core==0.3.16",
     "Flask==2.3.2",
     "flask-restplus==0.13.0",
     "flask-cors==3.0.10",
