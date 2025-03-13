@@ -16,9 +16,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 ## Running server
 
-Install Python:
-
-Run the server:
+Install Python, dependencies and run the server:
 
 ```sh
 cd "path/to/qmm-server-folder"
@@ -28,9 +26,11 @@ uv sync
 uv run server
 ```
 
+Open *Digraph Builder* sidebar and refresh window.
+
 ## Using Jupyter
 
-Install Jupyter and create a kernel:
+Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
 
 ```sh
 cd "path/to/qmm-server-folder"
@@ -73,3 +73,15 @@ zappa tail dev
 # Update
 zappa update dev
 ```
+
+## Licensing
+
+This project is licensed under the BSD 3-Clause License and is **free** and **open source**.
+
+## Contact
+
+Jayden Hyman - <j.hyman@uq.edu.au>
+
+## Contributing
+
+This software was initially developed as part of Dr Jayden Hyman's PhD research at Griffith University. We welcome contributions to improve and expand the QMM software. As the project is in its early stages of development, we appreciate your patience and support in helping us refine the software.
