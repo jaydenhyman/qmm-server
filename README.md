@@ -43,6 +43,22 @@ uv run jupyter lab
 
 When creating a new notebook, select the "QMM Environment" kernel.
 
+## QMM deverlopment
+
+Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
+
+```sh
+cd "path/to/qmm-server/folder"
+uv python install 3.10
+uv python pin 3.10
+uv sync
+uv pip install git+https://github.com/jaydenhyman/qmm.git@development
+uv run python -m ipykernel install --user --name qmm --display-name "QMM Environment"
+uv run jupyter lab
+```
+
+When creating a new notebook, select the "QMM Environment" kernel.
+
 ## Dependency issues
 
 Run the following if there are dependency issues:
