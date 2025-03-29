@@ -38,7 +38,7 @@ def pandas_html(df, index=True):
 @app.route('/interaction_matrix', methods=['POST'])
 def interaction_matrix():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     result = np.array(qmm.create_matrix(G, form='signed')).astype(int)
     nodes = qmm.get_nodes(G, 'state')
     df = pd.DataFrame(result, index=nodes, columns=nodes)
@@ -50,7 +50,7 @@ def interaction_matrix():
 @app.route('/sign_stability', methods=['POST'])
 def sign_stability():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     result = qmm.sign_stability(G)
     df = pd.DataFrame(result)
     html = pandas_html(df, index=False)
@@ -61,7 +61,7 @@ def sign_stability():
 @app.route('/system_feedback', methods=['POST'])
 def system_feedback():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     fb = qmm.feedback_metrics(G)
     fb.iloc[:, -1] = fb.iloc[:, -1].astype(float).round(2)
     html = pandas_html(fb, index=False)
@@ -72,7 +72,7 @@ def system_feedback():
 @app.route('/hurwitz_determinants', methods=['POST'])
 def hurwitz_determinants():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     det = qmm.determinants_metrics(G)
     det.iloc[:, -1] = det.iloc[:, -1].astype(float).round(2)
     html = pandas_html(det, index=False)
@@ -83,7 +83,7 @@ def hurwitz_determinants():
 @app.route('/conditional_stability', methods=['POST'])
 def conditional_stability():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     html = pandas_html(qmm.conditional_stability(G), index=False)
     response = make_response(html)
     response.headers['Content-Type'] = 'text/html'
@@ -92,6 +92,7 @@ def conditional_stability():
 @app.route('/simulation_stability', methods=['POST'])
 def simulation_stability():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
     
     n_sim = int(request.json.get('n_sim', 100))
     html = pandas_html(qmm.simulation_stability(G, n_sim), index=False)
@@ -102,7 +103,7 @@ def simulation_stability():
 @app.route('/adjoint', methods=['POST'])
 def adjoint():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     adj_matrix = qmm.adjoint_matrix(G, 'signed')
     nodes = qmm.get_nodes(G, 'state')
     df = pd.DataFrame(np.array(adj_matrix).astype(int))
@@ -116,7 +117,7 @@ def adjoint():
 @app.route('/absolute_feedback', methods=['POST'])
 def absolute_feedback():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     abs_feedback_matrix = qmm.absolute_feedback_matrix(G)
     nodes = qmm.get_nodes(G, 'state')
     df = pd.DataFrame(np.array(abs_feedback_matrix).astype(int))
@@ -130,7 +131,7 @@ def absolute_feedback():
 @app.route('/weighted_predictions', methods=['POST'])
 def weighted_predictions():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     wmat = np.array(qmm.weighted_predictions_matrix(G,  as_nan=False, as_abs=True))
     nodes = qmm.get_nodes(G, 'state')
     df = pd.DataFrame(wmat).astype(float).round(2)
@@ -144,7 +145,7 @@ def weighted_predictions():
 @app.route('/sign_determinacy', methods=['POST'])
 def sign_determinacy():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     method = request.json.get('method', 'average')
     pmat = np.array(qmm.sign_determinacy_matrix(G, method=method, as_nan=True, as_abs=True))
     nodes = qmm.get_nodes(G, 'state')
@@ -159,7 +160,7 @@ def sign_determinacy():
 @app.route('/predictions_sign_determinacy', methods=['POST'])
 def predictions_sign_determinacy():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     t1 = float(request.json.get('t1', 0.8))
     t2 = float(request.json.get('t2', 1))
     method = request.json.get('method', 'average')
@@ -174,7 +175,7 @@ def predictions_sign_determinacy():
 @app.route('/numerical_simulations', methods=['POST'])
 def numerical_simulations():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     n_sim = int(request.json.get('n_sim', 10000))
     dist = request.json.get('dist', "uniform")
     smat = np.array(qmm.numerical_simulations(G, n_sim=n_sim, dist=dist, as_nan=True, as_abs=False, positive_only=True))
@@ -190,7 +191,7 @@ def numerical_simulations():
 @app.route('/predictions_numerical_simulations', methods=['POST'])
 def predictions_numerical_simulations():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     n_sim = int(request.json.get('n_sim', 10000))
     dist = request.json.get('dist', "uniform")
     t1 = float(request.json.get('t1', 0.8))
@@ -206,7 +207,7 @@ def predictions_numerical_simulations():
 @app.route('/change_in_life_expectancy', methods=['POST'])
 def change_in_life_expectancy():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     nodes = qmm.get_nodes(G, 'state')
     net_birth = qmm.net_life_expectancy_change(G, type='birth')
     net_death = qmm.net_life_expectancy_change(G, type='death')
@@ -223,7 +224,7 @@ def change_in_life_expectancy():
 @app.route('/absolute_feedback_life_expectancy', methods=['POST'])
 def absolute_feedback_life_expectancy():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     nodes = qmm.get_nodes(G, 'state')
     abs_birth = qmm.absolute_life_expectancy_change(G, type='birth')
     abs_death = qmm.absolute_life_expectancy_change(G, type='death')
@@ -240,7 +241,7 @@ def absolute_feedback_life_expectancy():
 @app.route('/weighted_predictions_life_expectancy', methods=['POST'])
 def weighted_predictions_life_expectancy():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     nodes = qmm.get_nodes(G, 'state')
     weighted_birth = qmm.weighted_predictions_life_expectancy(G, type='birth', as_nan=False, as_abs=True)
     weighted_death = qmm.weighted_predictions_life_expectancy(G, type='death', as_nan=False, as_abs=True)
@@ -257,7 +258,7 @@ def weighted_predictions_life_expectancy():
 @app.route('/predictions_life_expectancy', methods=['POST'])
 def predictions_life_expectancy():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     t1 = float(request.json.get('t1', 0.5))
     t2 = float(request.json.get('t2', 1))
     birth_pred = qmm.weighted_predictions_life_expectancy(G, type='birth')
@@ -278,7 +279,7 @@ def predictions_life_expectancy():
 @app.route('/net_structural_sensitivity', methods=['POST'])
 def net_structural_sensitivity():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     level_str = request.json.get('level')
     level = int(level_str) if level_str and level_str.strip() else None
     net_sens = qmm.net_structural_sensitivity(G, level=level)
@@ -294,7 +295,7 @@ def net_structural_sensitivity():
 @app.route('/absolute_structural_sensitivity', methods=['POST'])
 def absolute_structural_sensitivity():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     level_str = request.json.get('level')
     level = int(level_str) if level_str and level_str.strip() else None
     abs_sens = qmm.absolute_structural_sensitivity(G, level=level)
@@ -310,7 +311,7 @@ def absolute_structural_sensitivity():
 @app.route('/weighted_structural_sensitivity', methods=['POST'])
 def weighted_structural_sensitivity():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     level_str = request.json.get('level')
     level = int(level_str) if level_str and level_str.strip() else None
     weighted_sens = qmm.weighted_structural_sensitivity(G, level=level).evalf(2)
@@ -326,7 +327,7 @@ def weighted_structural_sensitivity():
 @app.route('/cycles', methods=['POST'])
 def cycles():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     try:
         cycles_df = qmm.cycles_table(G)
         html = pandas_html(cycles_df)
@@ -340,7 +341,7 @@ def cycles():
 @app.route('/paths', methods=['POST'])
 def paths():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     source = request.json.get('source')
     target = request.json.get('target')
 
@@ -361,6 +362,7 @@ def paths():
 @app.route('/path_metrics', methods=['POST'])
 def path_metrics():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
     source = request.json.get('source')
     target = request.json.get('target')
     result = qmm.path_metrics(G, source=source, target=target)
@@ -370,9 +372,94 @@ def path_metrics():
     response.headers['Content-Type'] = 'text/html'
     return response
 
+@app.route('/cumulative_effects', methods=['POST'])
+def cumulative_effects():
+    G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
+    cemat = np.array(qmm.cumulative_effects(G, form='signed')).astype(int)
+    state_nodes = qmm.get_nodes(G, 'state')
+    input_nodes = qmm.get_nodes(G, 'input')
+    output_nodes = qmm.get_nodes(G, 'output')
+    all_nodes = state_nodes + input_nodes
+    all_rows = state_nodes + output_nodes
+    df = pd.DataFrame(cemat, index=all_rows, columns=all_nodes)
+    html = pandas_html(df)
+    response = make_response(html)
+    response.headers['Content-Type'] = 'text/html'
+    return response
+
+@app.route('/absolute_effects', methods=['POST'])
+def absolute_effects():
+    G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
+    aemat = np.array(qmm.absolute_effects(G)).astype(int)
+    state_nodes = qmm.get_nodes(G, 'state')
+    input_nodes = qmm.get_nodes(G, 'input')
+    output_nodes = qmm.get_nodes(G, 'output')
+    all_nodes = state_nodes + input_nodes
+    all_rows = state_nodes + output_nodes
+    df = pd.DataFrame(aemat, index=all_rows, columns=all_nodes)
+    html = pandas_html(df)
+    response = make_response(html)
+    response.headers['Content-Type'] = 'text/html'
+    return response
+
+@app.route('/weighted_effects', methods=['POST'])
+def weighted_effects():
+    G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
+    wmat = np.array(qmm.weighted_effects(G)).astype(float).round(2)
+    state_nodes = qmm.get_nodes(G, 'state')
+    input_nodes = qmm.get_nodes(G, 'input')
+    output_nodes = qmm.get_nodes(G, 'output')
+    all_nodes = state_nodes + input_nodes
+    all_rows = state_nodes + output_nodes
+    df = pd.DataFrame(wmat, index=all_rows, columns=all_nodes)
+    html = pandas_html(df)
+    response = make_response(html)
+    response.headers['Content-Type'] = 'text/html'
+    return response
+
+@app.route('/sign_determinacy_effects', methods=['POST'])
+def sign_determinacy_effects():
+    G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
+    method = request.json.get('method', 'average')
+    smat = np.array(qmm.sign_determinacy_effects(G, method=method)).astype(float).round(2)
+    state_nodes = qmm.get_nodes(G, 'state')
+    input_nodes = qmm.get_nodes(G, 'input')
+    output_nodes = qmm.get_nodes(G, 'output')
+    all_nodes = state_nodes + input_nodes
+    all_rows = state_nodes + output_nodes
+    df = pd.DataFrame(smat, index=all_rows, columns=all_nodes)
+    html = pandas_html(df)
+    response = make_response(html)
+    response.headers['Content-Type'] = 'text/html'
+    return response
+
+@app.route('/simulation_effects', methods=['POST'])
+def simulation_effects():
+    G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
+    n_sim = int(request.json.get('n_sim', 10000))
+    dist = request.json.get('dist', 'uniform')
+    positive_only = request.json.get('positive_only', False)
+    smat = np.array(qmm.simulation_effects(G, n_sim=n_sim, dist=dist, positive_only=positive_only)).astype(float).round(2)
+    state_nodes = qmm.get_nodes(G, 'state')
+    input_nodes = qmm.get_nodes(G, 'input')
+    output_nodes = qmm.get_nodes(G, 'output')
+    all_nodes = state_nodes + input_nodes
+    all_rows = state_nodes + output_nodes
+    df = pd.DataFrame(smat, index=all_rows, columns=all_nodes)
+    html = pandas_html(df)
+    response = make_response(html)
+    response.headers['Content-Type'] = 'text/html'
+    return response
+
 @app.route('/symbolic_interaction_matrix', methods=['POST'])
 def symbolic_interaction_matrix():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
     result = qmm.create_matrix(G, form='symbolic')
     response = make_response(f'${sp.latex(result)}$')
     response.headers['Content-Type'] = 'text/plain'
@@ -386,7 +473,7 @@ def parse_optional_param(value):
 @app.route('/symbolic_adjoint_matrix', methods=['POST'])
 def symbolic_adjoint_matrix():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     perturb = parse_optional_param(request.json.get('perturb'))
     result = qmm.adjoint_matrix(G, form='symbolic', perturb=perturb)
     response = make_response(f'${sp.latex(result)}$')
@@ -396,7 +483,7 @@ def symbolic_adjoint_matrix():
 @app.route('/symbolic_birth_matrix', methods=['POST'])
 def symbolic_birth_matrix():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
-    
+    G = qmm.define_input_output(G)
     perturb = parse_optional_param(request.json.get('perturb'))
     result = qmm.life_expectancy_change(G, type='birth', perturb=perturb)
     response = make_response(f'${sp.latex(result)}$')
@@ -406,6 +493,7 @@ def symbolic_birth_matrix():
 @app.route('/symbolic_death_matrix', methods=['POST'])
 def symbolic_death_matrix():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
     perturb = parse_optional_param(request.json.get('perturb'))
     result = qmm.life_expectancy_change(G, type='death', perturb=perturb)
     response = make_response(f'${sp.latex(result)}$')
@@ -415,6 +503,7 @@ def symbolic_death_matrix():
 @app.route('/symbolic_cycles', methods=['POST'])
 def symbolic_cycles():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
     result = qmm.get_cycles(G)
     response = make_response(f'${sp.latex(result)}$')
     response.headers['Content-Type'] = 'text/plain'
@@ -423,6 +512,7 @@ def symbolic_cycles():
 @app.route('/symbolic_paths', methods=['POST'])
 def symbolic_paths():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
     source = request.json.get('source')
     target = request.json.get('target')
     result = qmm.get_paths(G, source=source, target=target, form='symbolic')
@@ -433,6 +523,8 @@ def symbolic_paths():
 @app.route('/symbolic_complementary_feedback', methods=['POST'])
 def symbolic_complementary_feedback():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
+    
     source = request.json.get('source')
     target = request.json.get('target')
     result = qmm.complementary_feedback(G, source=source, target=target, form='symbolic')
@@ -443,6 +535,8 @@ def symbolic_complementary_feedback():
 @app.route('/symbolic_system_paths', methods=['POST'])
 def symbolic_system_paths():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
+    
     source = request.json.get('source')
     target = request.json.get('target')
     result = qmm.system_paths(G, source=source, target=target, form='symbolic')
@@ -453,6 +547,7 @@ def symbolic_system_paths():
 @app.route('/symbolic_system_feedback', methods=['POST'])
 def symbolic_system_feedback():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
     level = parse_optional_param(request.json.get('level'))
     if level is not None:
         level = int(level)
@@ -464,6 +559,7 @@ def symbolic_system_feedback():
 @app.route('/symbolic_hurwitz_determinants', methods=['POST'])
 def symbolic_hurwitz_determinants():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
     level = parse_optional_param(request.json.get('level'))
     if level is not None:
         level = int(level)
@@ -475,10 +571,20 @@ def symbolic_hurwitz_determinants():
 @app.route('/symbolic_structural_sensitivity', methods=['POST'])
 def symbolic_structural_sensitivity():
     G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
     level = parse_optional_param(request.json.get('level'))
     if level is not None:
         level = int(level)
     result = qmm.structural_sensitivity(G, level=level)
+    response = make_response(f'${sp.latex(result)}$')
+    response.headers['Content-Type'] = 'text/plain'
+    return response
+
+@app.route('/symbolic_cumulative_effects', methods=['POST'])
+def symbolic_cumulative_effects():
+    G = qmm.import_digraph(request.json.get('graph'), file_path=False)
+    G = qmm.define_input_output(G)
+    result = qmm.cumulative_effects(G, form='symbolic')
     response = make_response(f'${sp.latex(result)}$')
     response.headers['Content-Type'] = 'text/plain'
     return response
@@ -570,9 +676,23 @@ def get_optional_args(endpoint):
         ],
         'symbolic_structural_sensitivity': [
             {'key': 'level', 'label': 'Level', 'value': None, 'type': 'integer'}
-        ]
+        ],
+        'absolute_effects': [],
+        'weighted_effects': [],
+        'sign_determinacy_effects': [
+            {'key': 'method', 'label': 'Method', 'value': 'average'}
+        ],
+        'simulation_effects': [
+            {'key': 'n_sim', 'label': 'Number of Simulations', 'value': 10000},
+            {'key': 'dist', 'label': 'Distribution', 'value': 'uniform'}
+        ],
+        'cumulative_effects': [
+            {'key': 'method', 'label': 'Method', 'value': 'average'},
+            {'key': 'n_sim', 'label': 'Number of Simulations', 'value': 10000},
+            {'key': 'dist', 'label': 'Distribution', 'value': 'uniform'}
+        ],
     }
     return optional_arguments.get(endpoint, [])
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=4200, debug=True)

@@ -43,7 +43,7 @@ uv run jupyter lab
 
 When creating a new notebook, select the "QMM Environment" kernel.
 
-## QMM deverlopment
+## QMM development
 
 Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
 
