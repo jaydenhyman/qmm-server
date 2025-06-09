@@ -1,0 +1,434 @@
+---
+title: Qualitative Mathematical Modelling in Python
+jupyter: python3
+---
+
+
+Author: Jayden Hyman
+
+Email: j.hyman@uq.edu.au
+
+Getting started:
+
+1. Create or edit a signed directed graph using the web application: [Open in browser](https://www.digraphbuilder.com/).
+2. Import the signed digraph file using the `import_digraph` function (e.g., `import_digraph("mesocosm.json")`). You can also use the `list_to_digraph` (e.g., `G = list_to_digraph("[[-1,-1,0],[1,-1,-1],[0,1,-1]]")`).
+3. Run each cell by pressing the keyboard shortcut "shift+enter" or the play icon (when hovering over a cell).
+
+The lake-mesocosm model from Hulot et al. (2000) is used as an example in this notebook.
+
+Reference: Hulot, F.D., Lacroix, G., Lescher-Moutoué, F., Loreau, M., 2000. Functional diversity governs ecosystem response to nutrient enrichment. Nature 405, 340–344. https://doi.org/10.1038/35012591
+
+
+```{python}
+from qmm import *
+import seaborn as sns
+import pandas as pd
+import numpy as np
+import sympy as sp
+import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
+import cmcrameri as cmc
+```
+
+## Model structure
+
+```{python}
+G = import_digraph("mesocosm.json")
+G = define_input_output(G)
+create_matrix(G, form='signed')
+```
+
+## Stability analysis
+
+```{python}
+sign_stability(G)
+```
+
+```{python}
+fb = feedback_metrics(G)
+fb.iloc[:, -1] = fb.iloc[:, -1].astype(float).round(2)
+fb
+```
+
+```{python}
+dt = determinants_metrics(G)
+dt.iloc[:, -1] = dt.iloc[:, -1].astype(float).round(2)
+dt
+```
+
+```{python}
+conditional_stability(G)
+```
+
+```{python}
+simulation_stability(G, n_sim=10000)
+```
+
+## Press perturbation analysis
+
+```{python}
+adjoint_matrix(G, form='signed')
+```
+
+```{python}
+absolute_feedback_matrix(G)
+```
+
+```{python}
+weighted_predictions_matrix(G, as_nan=False, as_abs=True).evalf(2)
+```
+
+```{python}
+sign_determinacy_matrix(G, method='average', as_nan=False, as_abs=True).evalf(2)
+```
+
+```{python}
+numerical_simulations(G, n_sim=10000, seed=42, dist="uniform", as_nan=True, as_abs=False, positive_only=True).evalf(2)
+```
+
+## Qualitative predictions
+
+```{python}
+print("Qualitative predictions (sign determinacy):")
+p1 = table_of_predictions(sign_determinacy_matrix(G), t1=0.8, t2=1, index=get_nodes(G), columns=get_nodes(G))
+p1
+```
+
+```{python}
+print("Qualitative predictions (numerical simulations):")
+p2 = table_of_predictions(numerical_simulations(G, dist="uniform"), t1=0.8, t2=1, index=get_nodes(G), columns=get_nodes(G))
+p2
+```
+
+```{python}
+compare_predictions(p1, p2)
+```
+
+```{python}
+def create_plot(data, **kwargs):
+    """Create heatmap visualization of qualitative predictions matrix.
+
+    Args:
+        data: Matrix of qualitative predictions
+        **kwargs: Additional arguments passed to seaborn.heatmap
+        
+    Returns:
+        tuple[Figure, Axes]: Matplotlib objects for customizing visualization
+    """
+    plt.rcParams.update(
+        {
+            "xtick.top": True,
+            "xtick.bottom": False,
+            "xtick.labeltop": True,
+            "xtick.labelbottom": False,
+            "xtick.major.width": 0.5,
+            "ytick.major.width": 0.5,
+            "xtick.major.size": 3,
+            "ytick.major.size": 3,
+            "xtick.minor.size": 1.5,
+            "ytick.minor.size": 1.5,
+        }
+    )
+    args: Dict[str, Any] = {
+        "annot": True,
+        "linewidths": 0.75,
+        "linecolor": "white",
+        "cbar": False,
+        "cmap": None,
+    }
+    args.update(kwargs)
+    figsize = args.pop("figsize", None)
+    if figsize:
+        fig, ax = plt.subplots(figsize=figsize)
+    else:
+        fig, ax = plt.subplots()
+    sns.heatmap(data, ax=ax, **args)
+    plt.setp(ax.get_xticklabels(), rotation=0, ha="center")
+    plt.setp(ax.get_yticklabels(), rotation=0, ha="right")
+    for spine in ax.spines.values():
+        spine.set_visible(True)
+        spine.set_color("white")
+        spine.set_linewidth(0.5)
+    return fig, ax
+
+plt.rcParams['font.family'] = 'sans-serif'
+plt.rcParams['font.sans-serif'] = ['Arial']
+plt.rcParams['figure.dpi'] = 300
+plt.rcParams['savefig.dpi'] = 300
+```
+
+```{python}
+df = pd.DataFrame(sp.matrix2numpy(weighted_predictions_matrix(G), dtype=float))
+df.index = get_nodes(G, "state", labels=True)
+df.columns = get_nodes(G, "state", labels=True)
+A = create_matrix(G, form='signed', matrix_type='A')
+cmap = plt.colormaps['cmc.roma']
+cmap.set_bad("#e6e6e6")
+norm = mcolors.Normalize(vmin=-1, vmax=1)
+args = {
+    'figsize':(4, 4),
+    'cmap': cmap,
+    'norm': norm,
+    'mask': np.isnan(df),
+    'annot': False,
+    'square': True,
+    'cbar': False,
+    'linewidths': 0.5
+}
+
+fig, ax = create_plot(df, **args)
+
+def plot_markers(ax, direct):
+    for i in range(direct.shape[0]):
+        for j in range(direct.shape[1]):
+            if direct[i, j] > 0:
+                ax.plot(j + 0.5, i + 0.5, marker='+', color='black', markersize=7)
+            elif direct[i, j] < 0:
+                ax.plot(j + 0.5, i + 0.5, marker='_', color='black', markersize=7)
+
+plot_markers(ax, A)
+sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
+cbar = plt.colorbar(sm, ax=ax, orientation='horizontal', aspect=17, pad=0.05, fraction=0.04, ticks=[-1, -0.5, 0, 0.5, 1])
+cbar.outline.set_visible(False)
+cbar.set_label("Prediction weight")
+plt.setp(ax.get_xticklabels(), ha="left", rotation_mode="anchor", rotation=45)
+plt.tight_layout()
+plt.show()
+```
+
+```{python}
+df = pd.DataFrame(sp.matrix2numpy(numerical_simulations(G, n_sim=100000, dist="uniform", as_nan=True, as_abs=False, positive_only=True), dtype=float))
+df.index = get_nodes(G, "state", labels=True)
+df.columns = get_nodes(G, "state", labels=True)
+A = create_matrix(G, form='signed', matrix_type='A')
+cmap = plt.colormaps['cmc.roma']
+cmap.set_bad("#e6e6e6")
+norm = mcolors.Normalize(vmin=0, vmax=1)
+args = {
+    'figsize': (4, 4),
+    'cmap': cmap,
+    'norm': norm,
+    'mask': np.isnan(df),
+    'annot': False,
+    'square': True,
+    'cbar': False,
+    'linewidths': 0.5
+}
+
+fig, ax = create_plot(df, **args)
+
+def plot_markers(ax, direct):
+    for i in range(direct.shape[0]):
+        for j in range(direct.shape[1]):
+            if direct[i, j] > 0:
+                ax.plot(j + 0.5, i + 0.5, marker='+', color='black', markersize=7)
+            elif direct[i, j] < 0:
+                ax.plot(j + 0.5, i + 0.5, marker='_', color='black', markersize=7)
+
+plot_markers(ax, A)
+sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
+cbar = plt.colorbar(sm, ax=ax, orientation='horizontal', aspect=17, pad=0.05, fraction=0.045, ticks=[0, 0.25, 0.5, 0.75, 1])
+cbar.outline.set_visible(False)
+cbar.set_label("Proportion of positive responses (simulations)")
+plt.setp(ax.get_xticklabels(), ha="left", rotation_mode="anchor", rotation=45)
+plt.tight_layout()
+plt.show()
+```
+
+## Extensions (experimental)
+
+### Structural sensitivity
+
+```{python}
+net_structural_sensitivity(G, level=None)
+```
+
+```{python}
+absolute_structural_sensitivity(G, level=None)
+```
+
+```{python}
+weighted_structural_sensitivity(G, level=None).evalf(2)
+```
+
+### Change in life expectancy
+
+```{python}
+birth_matrix(G, form='signed')
+```
+
+```{python}
+death_matrix(G, form='signed')
+```
+
+```{python}
+net_life_expectancy_change(G, type='birth')
+```
+
+```{python}
+net_life_expectancy_change(G, type='death')
+```
+
+```{python}
+absolute_life_expectancy_change(G, type='birth')
+```
+
+```{python}
+absolute_life_expectancy_change(G, type='death')
+```
+
+```{python}
+weighted_predictions_life_expectancy(G, type='birth', as_nan=False, as_abs=True).evalf(2)
+```
+
+```{python}
+weighted_predictions_life_expectancy(G, type='death', as_nan=False, as_abs=True).evalf(2)
+```
+
+```{python}
+bpred = table_of_predictions(weighted_predictions_life_expectancy(G, type='birth'), t1=0.5, t2=1)
+dpred = table_of_predictions(weighted_predictions_life_expectancy(G, type='death'), t1=0.5, t2=1)
+delta_le = compare_predictions(bpred, dpred)
+delta_le.columns = get_nodes(G, 'state')
+delta_le.index = get_nodes(G, 'state')
+delta_le
+```
+
+### Causal pathways
+
+Specify source and target node id for selected analyses:
+
+```{python}
+cycles_table(G)
+```
+
+```{python}
+source='P'
+target='C2'
+paths_table(G, source=source, target=target)
+```
+
+```{python}
+get_paths(G, source=source, target=target, form='signed')
+```
+
+```{python}
+complementary_feedback(G, source=source, target=target, form='signed')
+```
+
+```{python}
+system_paths(G, source=source, target=target, form='signed')
+```
+
+```{python}
+weighted_paths(G, source=source, target=target)
+```
+
+```{python}
+path_metrics(G, source=source, target=target)
+```
+
+## Informative indicators
+
+```{python}
+G_alt = G.copy()
+G_alt.remove_edge('C1', 'C2')
+G_alt.remove_edge('C2', 'C1')
+G_alt.add_edge('C1', 'C1', sign=-1)
+mutual_information((G, G_alt), perturb='A1:+')
+```
+
+## Model validation
+
+```{python}
+marginal_likelihood(G, perturb='P:+', n_sim = 100000, observe='AP:+, C2:+, H2:+', distribution = "uniform")
+```
+
+```{python}
+marginal_likelihood(G, perturb='P:+', n_sim = 100000, observe='A2:+, AP:+, C2:+, H2:+', distribution = "uniform")
+```
+
+```{python}
+bayes_factors((G, G_alt), perturb='P:+', n_sim = 100000, observe='AP:+, C2:+, H2:+', distribution = "uniform")
+```
+
+```{python}
+bayes_factors((G, G_alt), perturb='P:+', n_sim = 100000, observe='A2:+, AP:+, C2:+, H2:+', distribution = "uniform")
+```
+
+## Symbolic analyses
+
+### Structure
+
+```{python}
+create_matrix(G, form='symbolic')
+```
+
+### Stability
+
+```{python}
+system_feedback(G)
+```
+
+```{python}
+if len(get_nodes(G, 'state')) < 5:
+    display(hurwitz_determinants(G))
+```
+
+```{python}
+structural_sensitivity(G)
+```
+
+### Press perturbation
+
+```{python}
+adjoint_matrix(G, form='symbolic')
+```
+
+```{python}
+birth_matrix(G, form='symbolic')
+```
+
+```{python}
+death_matrix(G, form='symbolic')
+```
+
+```{python}
+life_expectancy_change(G, type='birth')
+```
+
+```{python}
+life_expectancy_change(G, type='death')
+```
+
+```{python}
+perturb='P'
+adjoint_matrix(G, form='symbolic', perturb=perturb)
+```
+
+```{python}
+life_expectancy_change(G, type='birth', perturb=perturb)
+```
+
+```{python}
+life_expectancy_change(G, type='death', perturb=perturb)
+```
+
+### Causal pathways
+
+```{python}
+get_cycles(G)
+```
+
+```{python}
+get_paths(G, source=source, target=target, form='symbolic')
+```
+
+```{python}
+complementary_feedback(G, source=source, target=target, form='symbolic')
+```
+
+```{python}
+system_paths(G, source=source, target=target, form='symbolic')
+```
+
