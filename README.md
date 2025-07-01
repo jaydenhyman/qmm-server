@@ -1,6 +1,8 @@
 # QMM Server
 
-## Install package manager
+A server to connect the Digraph Builder web app to the `qmm` Python package. An example Jupyter notebook is also included to document model analyses. Copy this repository to a local folder and follow the steps below.
+
+## Install `uv` package manager
 
 Windows
 
@@ -14,14 +16,12 @@ Mac and Linux
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-## Running server
+## Run server
 
 Install Python, dependencies and run the server:
 
 ```sh
 cd "path/to/qmm-server/folder"
-uv python install 3.10
-uv python pin 3.10
 uv sync
 uv run server
 ```
@@ -34,23 +34,18 @@ Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
 
 ```sh
 cd "path/to/qmm-server/folder"
-uv python install 3.10
-uv python pin 3.10
 uv sync
-uv run python -m ipykernel install --user --name qmm --display-name "QMM Environment"
 uv run jupyter lab
 ```
 
-When creating a new notebook, select the "QMM Environment" kernel.
+When running a notebook, ensure that the "QMM" kernel is selected.
 
-## QMM development
+## QMM development for experimental features
 
 Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
 
 ```sh
 cd "path/to/qmm-server/folder"
-uv python install 3.10
-uv python pin 3.10
 uv sync
 uv pip install git+https://github.com/jaydenhyman/qmm.git@development
 uv run python -m ipykernel install --user --name qmm --display-name "QMM Environment"
@@ -92,7 +87,7 @@ zappa update dev
 
 ## Licensing
 
-This project is licensed under the BSD 3-Clause License and is **free** and **open source**.
+This project is licensed under the GNU General Public Licence v3 (GPLv3) and is **free** and **open source**.
 
 ## Contact
 
