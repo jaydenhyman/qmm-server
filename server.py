@@ -167,6 +167,69 @@ def numerical_simulations(G):
     df.columns = nodes
     return html_response(df, index=True)
 
+def get_color_from_proportion(proportion, thresholds=None):
+    if thresholds is None:
+        thresholds = [0, 0.05, 0.2, 0.8, 0.95, 1.0]
+    
+    colors = ['#995014', '#b99236', '#ffffbf', '#54b9d1', '#2778b7']
+    
+    if np.isnan(proportion):
+        return '#e6e6e6'
+    
+    for i in range(len(thresholds) - 1):
+        if thresholds[i] <= proportion < thresholds[i + 1]:
+            return colors[i]
+    
+    return colors[-1]
+
+@app.route('/numerical_simulations_json', methods=['POST'])
+def numerical_simulations_json():
+    graph_data = request.json.get('graph')
+    if not graph_data:
+        return jsonify({"error": "Graph data not provided in request body"}), 400
+    
+    G = qmm.import_digraph(graph_data, file_path=False)
+    G = qmm.define_input_output(G)
+    
+    n_sim = int(request.json.get('n_sim', 10000))
+    dist = request.json.get('dist', "uniform")
+    perturb = request.json.get('perturb', None)
+    sign = request.json.get('sign', '+')
+    thresholds = request.json.get('thresholds', [0, 0.05, 0.2, 0.8, 0.95, 1.0])
+    
+    if not perturb:
+        return jsonify({"error": "Perturb node not specified"}), 400
+    
+    state_nodes = qmm.get_nodes(G, 'state')
+    input_nodes = qmm.get_nodes(G, 'input')
+    output_nodes = qmm.get_nodes(G, 'output')
+    all_nodes = state_nodes + input_nodes
+    
+    if perturb not in all_nodes:
+        if str(perturb) in all_nodes:
+            perturb = str(perturb)
+        elif isinstance(perturb, str) and perturb.isdigit() and int(perturb) in all_nodes:
+            perturb = int(perturb)
+        else:
+            return jsonify({"error": "Perturb node not found"}), 400
+    
+    perturb_str = f"{perturb}:{sign}"
+    
+    smat_sympy = qmm.posterior_predictions(G, perturb=perturb_str, observe="", n_sim=n_sim, dist=dist, positive_only=True)
+    smat = sp.matrix2numpy(smat_sympy, dtype=float).flatten()
+    
+    nodes = state_nodes + output_nodes
+    colors = {}
+    for i, node_id in enumerate(nodes):
+        proportion = smat[i]
+        colors[node_id] = get_color_from_proportion(proportion, thresholds)
+    
+    return jsonify({
+        'nodes': all_nodes + output_nodes,
+        'colors': colors,
+        'perturb': perturb
+    })
+
 @app.route('/heading_prediction_tables', methods=['POST'])
 def heading_prediction_tables():
     return '', 204

@@ -3,145 +3,121 @@
     {
       "id": "P",
       "label": "Mineral phosphorus",
-      "x": -150,
-      "y": 200,
-      "shape": "dot",
-      "color": {
-        "background": "white",
-        "border": "black",
-        "highlight": {
-          "border": "blue"
-        },
-        "hover": {
-          "border": "blue"
-        }
-      },
+      "x": -50,
+      "y": 400,
+      "shape": "ellipse",
+      "color": null,
       "font": {
-        "color": "black",
-        "size": 18,
-        "strokeWidth": 5,
-        "strokeColor": "white",
-        "vadjust": -45
+        "vadjust": 0
+      },
+      "labelHighlightBold": false,
+      "size": 25,
+      "widthConstraint": {
+        "minimum": 105,
+        "maximum": 135
+      },
+      "heightConstraint": {
+        "minimum": 55
       }
     },
     {
       "id": "A1",
       "label": "Edible algae",
       "x": -300,
-      "y": 50,
-      "shape": "dot",
-      "color": {
-        "background": "white",
-        "border": "black",
-        "highlight": {
-          "border": "blue"
-        },
-        "hover": {
-          "border": "blue"
-        }
-      },
+      "y": 150,
+      "shape": "ellipse",
+      "color": null,
       "font": {
-        "color": "black",
-        "size": 18,
-        "strokeWidth": 5,
-        "strokeColor": "white",
-        "vadjust": -45
+        "vadjust": 0
+      },
+      "labelHighlightBold": false,
+      "size": 25,
+      "widthConstraint": {
+        "minimum": 105,
+        "maximum": 135
+      },
+      "heightConstraint": {
+        "minimum": 55
       }
     },
     {
       "id": "A2",
       "label": "Protected algae",
-      "x": -150,
-      "y": 50,
-      "shape": "dot",
-      "color": {
-        "background": "white",
-        "border": "black",
-        "highlight": {
-          "border": "blue"
-        },
-        "hover": {
-          "border": "blue"
-        }
-      },
+      "x": -50,
+      "y": 150,
+      "shape": "ellipse",
+      "color": null,
       "font": {
-        "color": "black",
-        "size": 18,
-        "strokeWidth": 5,
-        "strokeColor": "white",
-        "vadjust": -45
+        "vadjust": 0
+      },
+      "labelHighlightBold": false,
+      "size": 25,
+      "widthConstraint": {
+        "minimum": 105,
+        "maximum": 135
+      },
+      "heightConstraint": {
+        "minimum": 55
       }
     },
     {
       "id": "AP",
       "label": "Periphyton",
-      "x": 0,
-      "y": 50,
-      "shape": "dot",
-      "color": {
-        "background": "white",
-        "border": "black",
-        "highlight": {
-          "border": "blue"
-        },
-        "hover": {
-          "border": "blue"
-        }
-      },
+      "x": 200,
+      "y": 150,
+      "shape": "ellipse",
+      "color": null,
       "font": {
-        "color": "black",
-        "size": 18,
-        "strokeWidth": 5,
-        "strokeColor": "white",
-        "vadjust": -45
+        "vadjust": 0
+      },
+      "labelHighlightBold": false,
+      "size": 25,
+      "widthConstraint": {
+        "minimum": 105,
+        "maximum": 135
+      },
+      "heightConstraint": {
+        "minimum": 55
       }
     },
     {
       "id": "H1",
       "label": "Small herbivores",
       "x": -300,
-      "y": -100,
-      "shape": "dot",
-      "color": {
-        "background": "white",
-        "border": "black",
-        "highlight": {
-          "border": "blue"
-        },
-        "hover": {
-          "border": "blue"
-        }
-      },
+      "y": -50,
+      "shape": "ellipse",
+      "color": null,
       "font": {
-        "color": "black",
-        "size": 18,
-        "strokeWidth": 5,
-        "strokeColor": "white",
-        "vadjust": -45
+        "vadjust": 0
+      },
+      "labelHighlightBold": false,
+      "size": 25,
+      "widthConstraint": {
+        "minimum": 105,
+        "maximum": 135
+      },
+      "heightConstraint": {
+        "minimum": 55
       }
     },
     {
       "id": "H2",
       "label": "Large herbivores",
-      "x": -150,
-      "y": -100,
-      "shape": "dot",
-      "color": {
-        "background": "white",
-        "border": "black",
-        "highlight": {
-          "border": "blue"
-        },
-        "hover": {
-          "border": "blue"
-        }
-      },
+      "x": -50,
+      "y": -50,
+      "shape": "ellipse",
+      "color": null,
       "font": {
-        "color": "black",
-        "size": 18,
-        "strokeWidth": 5,
-        "strokeColor": "white",
-        "vadjust": -45
+        "vadjust": 0
+      },
+      "labelHighlightBold": false,
+      "size": 25,
+      "widthConstraint": {
+        "minimum": 105,
+        "maximum": 135
+      },
+      "heightConstraint": {
+        "minimum": 55
       }
     },
     {
@@ -149,47 +125,39 @@
       "label": "Invertebrate carnivores",
       "x": -300,
       "y": -250,
-      "shape": "dot",
-      "color": {
-        "background": "white",
-        "border": "black",
-        "highlight": {
-          "border": "blue"
-        },
-        "hover": {
-          "border": "blue"
-        }
-      },
+      "shape": "ellipse",
+      "color": null,
       "font": {
-        "color": "black",
-        "size": 18,
-        "strokeWidth": 5,
-        "strokeColor": "white",
-        "vadjust": -45
+        "vadjust": 0
+      },
+      "labelHighlightBold": false,
+      "size": 25,
+      "widthConstraint": {
+        "minimum": 105,
+        "maximum": 135
+      },
+      "heightConstraint": {
+        "minimum": 55
       }
     },
     {
       "id": "C2",
       "label": "Fish",
-      "x": -150,
+      "x": -50,
       "y": -250,
-      "shape": "dot",
-      "color": {
-        "background": "white",
-        "border": "black",
-        "highlight": {
-          "border": "blue"
-        },
-        "hover": {
-          "border": "blue"
-        }
-      },
+      "shape": "ellipse",
+      "color": null,
       "font": {
-        "color": "black",
-        "size": 18,
-        "strokeWidth": 5,
-        "strokeColor": "white",
-        "vadjust": -45
+        "vadjust": 0
+      },
+      "labelHighlightBold": false,
+      "size": 25,
+      "widthConstraint": {
+        "minimum": 105,
+        "maximum": 135
+      },
+      "heightConstraint": {
+        "minimum": 55
       }
     }
   ],
@@ -514,6 +482,9 @@
       "smooth": {
         "type": "straight",
         "roundness": 0
+      },
+      "selfReference": {
+        "angle": 3.839724354387525
       }
     }
   ],

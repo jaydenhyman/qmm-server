@@ -23,7 +23,7 @@ Install Python, dependencies and run the server:
 ```sh
 cd "path/to/qmm-server/folder"
 uv sync
-uv run server
+uv run server.py
 ```
 
 Open *Digraph Builder* sidebar and refresh window.
