@@ -9,15 +9,10 @@ description = "QMM Server"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
-    "qmm-core==0.4.6",
+    "qmm-core==0.4.13",
     "Flask==2.3.2",
     "flask-restplus==0.13.0",
     "flask-cors==3.0.10",
-    "ipykernel",
-    "jupyter",
-    "matplotlib",
-    "seaborn",
-    "cmcrameri"
 ]
 
 [project.optional-dependencies]
@@ -30,10 +25,5 @@ dev = [
 [tool.setuptools]
 py-modules = ["server"]
 
-# Scripts section for uv run command
-[project.scripts]
-server = "server:app.run"
-
-# Define the main entry point for running the server
-[project.entry-points.console_scripts]
-qmm-server = "server:app.run" 
+[tool.uv.sources]
+qmm-core = { path = "../qmm", editable = true }

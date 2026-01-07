@@ -18,24 +18,36 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 ## Run server
 
-Install Python, dependencies and run the server:
+Direct from GitHub:
 
 ```sh
-cd "path/to/qmm-server/folder"
-uv sync
-uv run server.py
+uvx --from git+https://github.com/jaydenhyman/qmm-server server
 ```
 
-Open *Digraph Builder* sidebar and refresh window.
+Or from the development branch:
+
+```sh
+uvx --from git+https://github.com/jaydenhyman/qmm-server@development server
+```
+
+Or download and run locally:
+
+1) Go to <https://github.com/jaydenhyman/qmm-server>
+2) Click **Code**, then **Download ZIP**
+3) Unzip it and copy the folder path for the steps below
+
+```sh
+cd "path/to/qmm-server/folder" && uv run server
+```
+
+In Digraph Builder (`https://www.digraphbuilder.com`), open the analysis tab in the sidebar, add a server name (for example, "QMM") with the URL `http://localhost:3400` and press refresh.
 
 ## Using Jupyter
 
 Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
 
 ```sh
-cd "path/to/qmm-server/folder"
-uv sync
-uv run jupyter lab
+cd "path/to/qmm-server/folder" && uv sync && uv run jupyter lab
 ```
 
 When running a notebook, ensure that the "QMM" kernel is selected.
@@ -45,10 +57,7 @@ When running a notebook, ensure that the "QMM" kernel is selected.
 Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
 
 ```sh
-cd "path/to/qmm-server/folder"
-uv sync
-uv pip install git+https://github.com/jaydenhyman/qmm.git@development
-uv run python -m ipykernel install --user --name qmm --display-name "QMM Environment"
+cd "path/to/qmm-server/folder" && uv sync && uv pip install git+https://github.com/jaydenhyman/qmm.git@development
 uv run jupyter lab
 ```
 
