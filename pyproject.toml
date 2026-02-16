@@ -15,6 +15,9 @@ dependencies = [
     "flask-cors==3.0.10",
 ]
 
+[project.scripts]
+qmm-server = "server:main"
+
 [project.optional-dependencies]
 dev = [
     "werkzeug==3.0.4",
@@ -24,6 +27,3 @@ dev = [
 
 [tool.setuptools]
 py-modules = ["server"]
-
-[tool.uv.sources]
-qmm-core = { path = "../qmm", editable = true }
