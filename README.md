@@ -1,6 +1,22 @@
 # QMM Server
 
-A server to connect the Digraph Builder web app to the `qmm` Python package. An example Jupyter notebook is also included to document model analyses. Copy this repository to a local folder and follow the steps below.
+A server to connect the [Digraph Builder](https://www.digraphbuilder.com) web app to the `qmm` Python package.
+
+## Quick start
+
+Run the server directly without cloning or installing anything:
+
+```sh
+uvx --from git+https://github.com/jaydenhyman/qmm-server qmm-server
+```
+
+With options:
+
+```sh
+uvx --from git+https://github.com/jaydenhyman/qmm-server qmm-server --port 3400 --host localhost
+```
+
+Then open [Digraph Builder](https://www.digraphbuilder.com), go to the Analysis panel in the sidebar, add the server URL (`http://localhost:3400`), and click Refresh.
 
 ## Install `uv` package manager
 
@@ -27,32 +43,6 @@ uv run server
 ```
 
 Open *Digraph Builder* sidebar and refresh window.
-
-## Using Jupyter
-
-Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
-
-```sh
-cd "path/to/qmm-server/folder"
-uv sync
-uv run jupyter lab
-```
-
-When running a notebook, ensure that the "QMM" kernel is selected.
-
-## QMM development for experimental features
-
-Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
-
-```sh
-cd "path/to/qmm-server/folder"
-uv sync
-uv pip install git+https://github.com/jaydenhyman/qmm.git@development
-uv run python -m ipykernel install --user --name qmm --display-name "QMM Environment"
-uv run jupyter lab
-```
-
-When creating a new notebook, select the "QMM Environment" kernel.
 
 ## Dependency issues
 

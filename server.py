@@ -1,7 +1,10 @@
 from flask import Flask, request, jsonify, make_response
 from flask_cors import CORS
 import qmm
+import argparse
+import logging
 import os
+import sys
 import numpy as np
 import pandas as pd
 import sympy as sp
@@ -160,7 +163,8 @@ def sign_determinacy(G):
 def numerical_simulations(G):
     n_sim = int(request.json.get('n_sim', 10000))
     dist = request.json.get('dist', "uniform")
-    smat = np.array(qmm.numerical_simulations(G, n_sim=n_sim, dist=dist, as_nan=True, as_abs=False, positive_only=False, match_adjoint=True))
+    match_adjoint = request.json.get('match_adjoint', False)
+    smat = np.array(qmm.numerical_simulations(G, n_sim=n_sim, dist=dist, as_nan=True, as_abs=False, positive_only=False, match_adjoint=match_adjoint))
     nodes = qmm.get_nodes(G, 'state')
     df = pd.DataFrame(smat).astype(float).round(2)
     df.index = nodes
@@ -919,5 +923,41 @@ def get_optional_args_for_endpoint(endpoint):
     }
     return optional_arguments.get(endpoint, [])
 
+def main():
+    parser = argparse.ArgumentParser(description="QMM Server")
+    parser.add_argument(
+        "--host",
+        default=os.environ.get("QMM_SERVER_HOST", "localhost"),
+        help="Host to bind to (default: localhost)",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=int(os.environ.get("QMM_SERVER_PORT", "3400")),
+        help="Port to bind to (default: 3400)",
+    )
+    args = parser.parse_args()
+
+    url = f"http://{args.host}:{args.port}"
+
+    # Suppress Flask/Werkzeug startup messages
+    logging.getLogger("werkzeug").setLevel(logging.ERROR)
+    cli = sys.modules.get("flask.cli")
+    if cli:
+        cli.show_server_banner = lambda *args, **kwargs: None
+
+    print(f"""
+QMM Server running at {url}
+
+To connect from Digraph Builder:
+
+  1. Go to https://www.digraphbuilder.com
+  2. Open the Analysis panel in the sidebar
+  3. Add server URL: {url}
+  4. Click the Refresh button to load available analyses
+""")
+    app.run(host=args.host, port=args.port, debug=False, use_reloader=False)
+
+
 if __name__ == "__main__":
-    app.run(host="localhost", port=3000, debug=True)
+    main()
