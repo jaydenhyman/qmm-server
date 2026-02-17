@@ -7,6 +7,10 @@ name = "qmm-server"
 version = "0.1.6"
 description = "QMM Server"
 readme = "README.md"
+license = "BSD-3-Clause"
+authors = [
+    { name = "Jayden Hyman", email = "j.hyman@uq.edu.au" },
+]
 requires-python = ">=3.9"
 dependencies = [
     "qmm-core==0.4.14",

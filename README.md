@@ -82,7 +82,7 @@ zappa update dev
 
 ## Licensing
 
-This project is licensed under the GNU General Public Licence v3 (GPLv3) and is **free** and **open source**.
+This project is licensed under the BSD 3-Clause License. See [LICENSE](LICENSE) for details.
 
 ## Contact
 
