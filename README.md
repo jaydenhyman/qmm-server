@@ -4,21 +4,7 @@ A server to connect the [Digraph Builder](https://www.digraphbuilder.com) web ap
 
 ## Quick start
 
-Run the server directly without cloning or installing anything:
-
-```sh
-uvx --from git+https://github.com/jaydenhyman/qmm-server qmm-server
-```
-
-With options:
-
-```sh
-uvx --from git+https://github.com/jaydenhyman/qmm-server qmm-server --port 3400 --host localhost
-```
-
-Then open [Digraph Builder](https://www.digraphbuilder.com), go to the Analysis panel in the sidebar, add the server URL (`http://localhost:3400`), and click Refresh.
-
-## Install `uv` package manager
+Install the `uv` package manager:
 
 Windows
 
@@ -32,19 +18,38 @@ Mac and Linux
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-## Run server
-
-Install Python, dependencies and run the server:
+Then run the server in your terminal using the following command:
 
 ```sh
-cd "path/to/qmm-server/folder"
+uvx --python 3.12 --from git+https://github.com/jaydenhyman/qmm-server qmm-server
+```
+
+Then open [Digraph Builder](https://www.digraphbuilder.com), go to the Analysis panel in the sidebar, add a name and the server URL (`http://localhost:3400`), and click Refresh if necessary.
+
+## Advanced setup
+
+### Specify port and host
+
+Run the following if you would like to specify a port (e.g. `http://localhost:3400`):
+
+```sh
+uvx --python 3.12 --from git+https://github.com/jaydenhyman/qmm-server qmm-server --port 3500 --host localhost
+```
+
+### Alternative: download and run
+
+1. Download and extract the [latest zip from GitHub](https://github.com/jaydenhyman/qmm-server/archive/refs/heads/main.zip)
+2. Open a terminal and navigate to the extracted folder:
+
+```sh
+cd path/to/qmm-server-main
 uv sync
-uv run server
+uv run qmm-server
 ```
 
 Open *Digraph Builder* sidebar and refresh window.
 
-## Dependency issues
+### Dependency issues
 
 Run the following if there are dependency issues:
 
@@ -52,15 +57,15 @@ Run the following if there are dependency issues:
 uv sync --no-cache
 ```
 
-## Deploying a remote server
+### Deploying a remote server
 
 Remote deployment for accessing the API remotely. Not needed if running locally.
 
-### Using Zappa on AWS
+#### Using Zappa on AWS
 
 <https://github.com/zappa/Zappa>
 
-#### Basic commands
+Basic commands:
 
 ```sh
 # Setup and Deploy
