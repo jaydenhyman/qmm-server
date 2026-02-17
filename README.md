@@ -1,8 +1,10 @@
 # QMM Server
 
-A server to connect the Digraph Builder web app to the `qmm` Python package. An example Jupyter notebook is also included to document model analyses. Copy this repository to a local folder and follow the steps below.
+A server to connect the [Digraph Builder](https://www.digraphbuilder.com) web app to the `qmm` Python package.
 
-## Install `uv` package manager
+## Quick start
+
+Install the `uv` package manager:
 
 Windows
 
@@ -16,45 +18,38 @@ Mac and Linux
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-## Run server
-
-Install Python, dependencies and run the server:
+Then run the server in your terminal using the following command:
 
 ```sh
-cd "path/to/qmm-server/folder"
+uvx --python 3.12 --from git+https://github.com/jaydenhyman/qmm-server qmm-server
+```
+
+Then open [Digraph Builder](https://www.digraphbuilder.com), go to the Analysis panel in the sidebar, add a name and the server URL (`http://localhost:3400`), and click Refresh if necessary.
+
+## Advanced setup
+
+### Specify port and host
+
+Run the following if you would like to specify a port (e.g. `http://localhost:3400`):
+
+```sh
+uvx --python 3.12 --from git+https://github.com/jaydenhyman/qmm-server qmm-server --port 3500 --host localhost
+```
+
+### Alternative: download and run
+
+1. Download and extract the [latest zip from GitHub](https://github.com/jaydenhyman/qmm-server/archive/refs/heads/main.zip)
+2. Open a terminal and navigate to the extracted folder:
+
+```sh
+cd path/to/qmm-server-main
 uv sync
-uv run server
+uv run qmm-server
 ```
 
 Open *Digraph Builder* sidebar and refresh window.
 
-## Using Jupyter
-
-Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
-
-```sh
-cd "path/to/qmm-server/folder"
-uv sync
-uv run jupyter lab
-```
-
-When running a notebook, ensure that the "QMM" kernel is selected.
-
-## QMM development for experimental features
-
-Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
-
-```sh
-cd "path/to/qmm-server/folder"
-uv sync
-uv pip install git+https://github.com/jaydenhyman/qmm.git@development
-uv run python -m ipykernel install --user --name qmm --display-name "QMM Environment"
-uv run jupyter lab
-```
-
-When creating a new notebook, select the "QMM Environment" kernel.
-
-## Dependency issues
+### Dependency issues
 
 Run the following if there are dependency issues:
 
@@ -62,15 +57,15 @@ Run the following if there are dependency issues:
 uv sync --no-cache
 ```
 
-## Deploying a remote server
+### Deploying a remote server
 
 Remote deployment for accessing the API remotely. Not needed if running locally.
 
-### Using Zappa on AWS
+#### Using Zappa on AWS
 
 <https://github.com/zappa/Zappa>
 
-#### Basic commands
+Basic commands:
 
 ```sh
 # Setup and Deploy
@@ -87,7 +82,7 @@ zappa update dev
 
 ## Licensing
 
-This project is licensed under the GNU General Public Licence v3 (GPLv3) and is **free** and **open source**.
+This project is licensed under the BSD 3-Clause License. See [LICENSE](LICENSE) for details.
 
 ## Contact
 

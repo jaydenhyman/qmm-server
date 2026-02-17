@@ -40,4 +40,3 @@ build/
 uv.lock
 
 .ipynb_checkpoints/
-.python-version

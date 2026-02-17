@@ -1,7 +1,10 @@
 from flask import Flask, request, jsonify, make_response
 from flask_cors import CORS
 import qmm
+import argparse
+import logging
 import os
+import sys
 import numpy as np
 import pandas as pd
 import sympy as sp
@@ -160,7 +163,8 @@ def sign_determinacy(G):
 def numerical_simulations(G):
     n_sim = int(request.json.get('n_sim', 10000))
     dist = request.json.get('dist', "uniform")
-    smat = np.array(qmm.numerical_simulations(G, n_sim=n_sim, dist=dist, as_nan=True, as_abs=False, positive_only=False, match_adjoint=True))
+    match_adjoint = request.json.get('match_adjoint', True)
+    smat = np.array(qmm.numerical_simulations(G, n_sim=n_sim, dist=dist, as_nan=True, as_abs=False, positive_only=False, match_adjoint=match_adjoint))
     nodes = qmm.get_nodes(G, 'state')
     df = pd.DataFrame(smat).astype(float).round(2)
     df.index = nodes
@@ -170,6 +174,16 @@ def numerical_simulations(G):
 @app.route('/heading_prediction_tables', methods=['POST'])
 def heading_prediction_tables():
     return '', 204
+
+@app.route('/predictions_weighted_predictions', methods=['POST'])
+@import_model
+def predictions_weighted_predictions(G):
+    t1 = float(request.json.get('t1', 0.5))
+    t2 = float(request.json.get('t2', 1))
+    predictions = np.array(qmm.weighted_predictions_matrix(G)).astype(float)
+    nodes = qmm.get_nodes(G, 'state')
+    df = qmm.table_of_predictions(predictions, t1=t1, t2=t2, index=nodes, columns=nodes)
+    return html_response(df, index=True)
 
 @app.route('/predictions_sign_determinacy', methods=['POST'])
 @import_model
@@ -619,6 +633,12 @@ def get_endpoint_metadata():
             "pre": ""
         },
         {
+            "path": "/predictions_weighted_predictions",
+            "title": "Weighted-predictions",
+            "variant": "body1",
+            "pre": "Qualitative response predictions for change in abundance based on weighted prediction values chosen for ambiguous, likely and sign determined responses."
+        },
+        {
             "path": "/predictions_sign_determinacy",
             "title": "Sign determinacy",
             "variant": "body1",
@@ -853,6 +873,10 @@ def get_optional_args_for_endpoint(endpoint):
     # You can customize this as needed
     optional_arguments = {
         'simulation_stability': [{'key': 'n_sim', 'label': 'Number of Simulations', 'value': 10000}],
+        'predictions_weighted_predictions': [
+            {'key': 't1', 'label': 'Threshold 1', 'value': 0.5},
+            {'key': 't2', 'label': 'Threshold 2', 'value': 1}
+        ],
         'predictions_sign_determinacy': [
             {'key': 't1', 'label': 'Threshold 1', 'value': 0.8},
             {'key': 't2', 'label': 'Threshold 2', 'value': 1},
@@ -919,5 +943,41 @@ def get_optional_args_for_endpoint(endpoint):
     }
     return optional_arguments.get(endpoint, [])
 
+def main():
+    parser = argparse.ArgumentParser(description="QMM Server")
+    parser.add_argument(
+        "--host",
+        default=os.environ.get("QMM_SERVER_HOST", "localhost"),
+        help="Host to bind to (default: localhost)",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=int(os.environ.get("QMM_SERVER_PORT", "3400")),
+        help="Port to bind to (default: 3400)",
+    )
+    args = parser.parse_args()
+
+    url = f"http://{args.host}:{args.port}"
+
+    # Suppress Flask/Werkzeug startup messages
+    logging.getLogger("werkzeug").setLevel(logging.ERROR)
+    cli = sys.modules.get("flask.cli")
+    if cli:
+        cli.show_server_banner = lambda *args, **kwargs: None
+
+    print(f"""
+QMM Server running at {url}
+
+To connect from Digraph Builder:
+
+  1. Go to https://www.digraphbuilder.com
+  2. Open the Analysis panel in the sidebar
+  3. Add server URL: {url}
+  4. Click the Refresh button to load available analyses
+""")
+    app.run(host=args.host, port=args.port, debug=False, use_reloader=False)
+
+
 if __name__ == "__main__":
-    app.run(host="localhost", port=3000, debug=True)
+    main()
