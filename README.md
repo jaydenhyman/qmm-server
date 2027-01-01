@@ -53,21 +53,13 @@ These buttons work only in a browser on the computer that runs the server. Other
 
 ### Without an internet connection
 
-After the first start, the server works without an internet connection. If `uvx` itself reports a network error, add `--offline`:
-
-```sh
-uvx --offline --from git+https://github.com/jaydenhyman/qmm-server@marimo-sidebar qmm-server
-```
-
-A notebook of your own needs a connection the first time it opens, and again if you add packages to it.
-
-To install the command permanently, so that it never looks for a newer version:
+Install the command once, so that it doesn't look for a newer version at each start:
 
 ```sh
 uv tool install git+https://github.com/jaydenhyman/qmm-server@marimo-sidebar
 ```
 
-Then start it with `qmm-server`.
+Then start it with `qmm-server`. After the first start, it works without an internet connection. A notebook of your own needs a connection the first time it opens, and again if you add packages to it.
 
 ## The sidebar by itself
 
