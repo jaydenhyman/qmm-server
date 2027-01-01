@@ -2,7 +2,7 @@
 
 ## Decision
 
-Everything starts with one command on the person's own computer:
+From the first release on PyPI, everything starts with one command on the person's own computer:
 
 ```sh
 uvx qmm-server
@@ -38,10 +38,10 @@ It serves a built copy of Digraph Builder and the analysis notebook from the sam
 - A notebook can run any code, so the buttons to open, save and close work only in a browser on the same computer. Requests from other websites are refused.
 - When the server stops, it saves the open notebook and stops marimo with everything it started.
 
-## Before people can use it
+## What remains
 
-1. **Decide whether the built Digraph Builder can be published.** Its repository is private and has no licence, and a package on PyPI is public. Until that is settled, the build stays out of this repository. The release workflow stops if the build is missing, so a release needs a way to get it.
-2. **Claim the name `qmm-server` on PyPI.** It is free today. Until the first release, the command in the message on the public site doesn't work, and someone else could take the name.
-3. **Publish the new Digraph Builder after that release.** The Analysis tab with the new buttons and the message is on a local branch of its repository.
-4. **Keep the old web API until the public site has changed.** The site's current Analysis tab uses it. `server.py` is still here, but the `qmm-server` command no longer starts it.
-5. **Choose the licence.** This branch comes from `development`, which has GPLv3. `main` has BSD.
+1. Settle how the build of Digraph Builder gets into the package. It isn't in this repository, and the release workflow stops without it.
+2. Make the first release on PyPI.
+3. Update the public Digraph Builder after that release, with the new Analysis tab.
+4. Keep the old web API until then, because the current Analysis tab uses it. `server.py` is still here, but the `qmm-server` command no longer starts it.
+5. Settle the licence, which differs between `development` and `main`.

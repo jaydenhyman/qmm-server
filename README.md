@@ -21,16 +21,14 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 Then run:
 
 ```sh
-uvx qmm-server
-```
-
-Your browser opens Digraph Builder with the analysis sidebar beside the canvas. The first start takes about a minute, because it downloads Python and the packages and your computer checks them. Later starts take a few seconds. Press Ctrl+C in the terminal to stop.
-
-**This command works once version 0.2.0 is on PyPI.** Until then, start it from GitHub. That copy has no Digraph Builder in it, so it shows the sidebar by itself. Save a model in Digraph Builder, and open it with **Open model**:
-
-```sh
 uvx --from git+https://github.com/jaydenhyman/qmm-server@marimo-sidebar qmm-server
 ```
+
+Your browser opens the analysis sidebar. Save a model in Digraph Builder, and open it with **Open model**.
+
+The first start takes about a minute, because it downloads Python and the packages. The sidebar can then show only an hourglass for half a minute while your computer checks them. Later starts take a few seconds. Press Ctrl+C in the terminal to stop.
+
+From version 0.2.0 on PyPI, the command is `uvx qmm-server`, and Digraph Builder opens with the sidebar beside the canvas.
 
 ### Options
 
@@ -43,7 +41,7 @@ uvx --from git+https://github.com/jaydenhyman/qmm-server@marimo-sidebar qmm-serv
 
 ### Notebooks
 
-The Analysis tab has buttons to open, save and close a notebook. The first time, choose a folder. The server reads and writes notebooks only in that folder.
+With Digraph Builder, the Analysis tab has buttons to open, save and close a notebook. The first time, choose a folder. The server reads and writes notebooks only in that folder.
 
 - **Open** starts a notebook beside the canvas. Press the yellow Run button to run it. `uv` installs the packages that the notebook lists, apart from your other Python packages.
 - **Save** writes your changes to the file. With the QMM analysis showing, it saves a copy for you to change.
@@ -55,10 +53,10 @@ These buttons work only in a browser on the computer that runs the server. Other
 
 ### Without an internet connection
 
-After the first start, the server works without an internet connection. If `uvx` itself reports a network error, run:
+After the first start, the server works without an internet connection. If `uvx` itself reports a network error, add `--offline`:
 
 ```sh
-uvx --offline qmm-server
+uvx --offline --from git+https://github.com/jaydenhyman/qmm-server@marimo-sidebar qmm-server
 ```
 
 A notebook of your own needs a connection the first time it opens, and again if you add packages to it.
@@ -66,8 +64,10 @@ A notebook of your own needs a connection the first time it opens, and again if 
 To install the command permanently, so that it never looks for a newer version:
 
 ```sh
-uv tool install qmm-server
+uv tool install git+https://github.com/jaydenhyman/qmm-server@marimo-sidebar
 ```
+
+Then start it with `qmm-server`.
 
 ## The sidebar by itself
 
@@ -136,7 +136,7 @@ cd "path/to/qmm-server/folder" && uv run --extra api --with jupyterlab --with gi
 Run the following if there are dependency issues:
 
 ```sh
-uv sync --no-cache
+uv sync --no-cache --python 3.12 --extra api
 ```
 
 ## Deploying a remote server
@@ -150,6 +150,10 @@ Remote deployment for accessing the API remotely. Not needed if running locally.
 #### Basic commands
 
 ```sh
+# Install the web API and Zappa
+uv sync --python 3.12 --extra api --extra dev
+source .venv/bin/activate
+
 # Setup and Deploy
 zappa init
 zappa deploy dev
