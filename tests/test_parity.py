@@ -2,8 +2,8 @@
 
 Run from the repository root:
 
-    uv run --no-project --python 3.12 --with-requirements sidebar.py --with pytest-xdist --with "werkzeug<3.1" \
-      --with "qmm-server @ https://github.com/jaydenhyman/qmm-server/archive/788ccf506b69bdf96314aea4176a77ae41fa012d.zip" pytest tests -n 6
+    uv run --no-project --python 3.12 --with-requirements qmm_server/sidebar.py --with pytest-xdist --with "werkzeug<3.1" \
+      --with "qmm-server @ https://github.com/jaydenhyman/qmm-server/archive/788ccf506b69bdf96314aea4176a77ae41fa012d.zip" pytest tests/test_parity.py -n 6
 """
 
 import json
@@ -17,7 +17,7 @@ import pytest
 from qmm.core import stability
 
 sys.path.append(str(Path(__file__).parents[1]))
-import sidebar
+from qmm_server import sidebar
 
 _, NOTEBOOK = sidebar.app.run()
 

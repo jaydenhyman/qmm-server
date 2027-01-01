@@ -1,6 +1,6 @@
 # Classic analysis sidebar checklist
 
-What the original analysis sidebar does, and whether the marimo notebook `sidebar.py` does the same.
+What the original analysis sidebar does, and whether the marimo notebook `qmm_server/sidebar.py` does the same.
 
 The original is the Analysis tab of digraph-builder at `5a6d407` with qmm-server 0.1.6 at `788ccf5`, which uses qmm-core 0.4.14. Ticked items match it. Unticked items differ, and the note says how.
 
@@ -20,7 +20,7 @@ The original is the Analysis tab of digraph-builder at `5a6d407` with qmm-server
 - [x] Titled from the name of the analysis, for example "Interaction Matrix".
 - [x] Same description, result and settings, with a refresh icon and **Close**.
 - [x] A setting changed in this view stays changed in the sidebar.
-- [ ] It fills the sidebar and not the whole window, unless Digraph Builder lets the notebook use full screen. That needs `allow="fullscreen"` on the frame in Digraph Builder's Analysis tab.
+- [ ] It fills the whole window in the Digraph Builder that comes with `qmm-server`, but the list of sections shows behind it in place of the canvas. In a Digraph Builder without `allow="fullscreen"` on the notebook's frame, it fills only the sidebar.
 
 ## Results
 
@@ -40,10 +40,11 @@ The numerical simulation of matrix stability has no fixed seed in the original o
 ## Around the list
 
 - [ ] The notebook menu in Digraph Builder replaces the server menu, its "+" and delete icons, and the "Add a New Server" window. There is no server to choose.
+- [ ] Beside that menu are buttons to open, save and close a notebook of your own. The original has none.
 - [ ] Digraph Builder opens the sidebar at its current width, 500 pixels, and not the original 420. You can still drag it.
 - [ ] The Meta, Nodes and Links tabs and the canvas belong to Digraph Builder, and look as they do in the version you use.
 - [ ] Opened by itself, the notebook has an **Open model** button that the original lacks. It reads a model saved from Digraph Builder.
-- [ ] The sidebar needs an internet connection, because it loads the original versions of React, MUI, MathJax and Bulma.
+- [x] With `qmm-server`, the sidebar works without an internet connection after the first start. Opened by itself, it needs one to load React, MUI, MathJax and Bulma.
 
 ## Sections
 
@@ -112,4 +113,6 @@ The original also describes three analyses that it never shows, because the serv
 - Four comparisons are skipped: the two analyses that use numerical simulations, on two models that can never be stable. They don't finish in either version.
 - Every section was opened in both sidebars for the snowshoe hare and fishery models. The text was the same, apart from the unseeded simulation (22.06% and 22.07%).
 - For the snowshoe hare model, 28 of the 52 sections are the same pixel for pixel. The rest differ in formula size by less than a pixel, or in the simulated percentages.
-- Checked in Chromium on a Mac. Not checked in Safari or Firefox, or on Windows.
+- `tests/test_server.py` checks the command: the free port, the folder limit, requests from other sites and computers, opening, saving and closing a notebook, and that nothing keeps running afterwards.
+- The installed package was used in a browser that could reach only this server. The sidebar and its formulas showed, and a notebook could be saved, opened, changed, saved again and closed.
+- Checked in Chromium on a Mac. Not checked in Safari or Firefox, or on Windows. The window for choosing a folder wasn't checked on a real screen. Typing the folder was.
