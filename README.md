@@ -42,6 +42,47 @@ cd "path/to/qmm-server/folder" && uv run server
 
 In Digraph Builder (`https://www.digraphbuilder.com`), open the analysis tab in the sidebar, add a server name (for example, "QMM") with the URL `http://localhost:3400` and press refresh.
 
+## Analysis sidebar without a server
+
+`sidebar.py` is the analysis sidebar as one [marimo](https://marimo.io) notebook. It shows the same analyses and results as the original sidebar, with no server to set up. Install `uv` as above, then run:
+
+```sh
+uvx marimo run --sandbox https://raw.githubusercontent.com/jaydenhyman/qmm-server/marimo-sidebar/sidebar.py
+```
+
+The first start takes about a minute, because it downloads Python and the packages. Your browser then opens the sidebar. Save a model in Digraph Builder, and open it with **Open model**.
+
+To read or change the analyses, download `sidebar.py` and open it in the editor. Press the yellow Run button to start it:
+
+```sh
+uvx marimo edit --sandbox sidebar.py
+```
+
+### Beside the canvas
+
+This needs a version of Digraph Builder whose Analysis tab shows notebooks. Start the notebook on a fixed port:
+
+```sh
+uvx marimo run --sandbox sidebar.py --headless --port 2788
+```
+
+Then choose **Notebook at a URL…** in the Analysis tab and enter `http://localhost:2788`.
+
+To start a build of Digraph Builder and the sidebar together:
+
+```sh
+python3 scripts/view.py path/to/digraph-builder/build
+```
+
+Open `http://localhost:4288/?notebook=classic`. Other computers on your network can open it too, with your computer's address in place of `localhost`. Use `--port` and `--notebook-port` to change the ports.
+
+### Notes
+
+- [What matches the original and what differs](docs/classic-sidebar-spec.md)
+- [Why it is one notebook](docs/classic-sidebar-marimo-plan.md)
+
+The command to compare the notebook with the original server is at the top of `tests/test_parity.py`.
+
 ## Using Jupyter
 
 Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
