@@ -25,6 +25,7 @@ The original is the Analysis tab of digraph-builder at `5a6d407` with qmm-server
 ## Results
 
 - [x] Tables with the original striped and bordered style, and symbolic results as formulas.
+- [ ] Every table has a small copy button above its top right corner. The original has none, and this is a deliberate addition. It copies the table with its headers and row names, as shown and with the same rounding, with tabs between the cells, for pasting into Excel, Google Sheets or Word. "Copied" shows for a moment. The table itself looks the same.
 - [x] A spinner during the calculation.
 - [x] A message for six seconds when a calculation can't be reached: "Error fetching result for /adjoint: Failed to fetch".
 - [x] A model with inputs or outputs shows the same "Invalid model." text.
@@ -113,7 +114,8 @@ The original also describes three analyses that it never shows, because the serv
 - `tests/test_parity.py` runs the original server beside the notebook and compares every analysis on nine small models, and a selection on an eight variable mesocosm. It also covers changed settings, source and target nodes, and the default 10,000 simulations. Every result matches character for character. For the unseeded stability simulation the test sets the same seed in both.
 - Four comparisons are skipped: the two analyses that use numerical simulations, on two models that can never be stable. They don't finish in either version.
 - Every section was opened in both sidebars for the snowshoe hare and fishery models. The text was the same, apart from the unseeded simulation (22.06% and 22.07%).
-- For the snowshoe hare model, 28 of the 52 sections are the same pixel for pixel. The rest differ in formula size by less than a pixel, or in the simulated percentages.
+- Before the copy buttons were added, 28 of the 52 sections for the snowshoe hare model were the same pixel for pixel. The rest differed in formula size by less than a pixel, or in the simulated percentages. The buttons moved nothing in the five sections that were measured again.
 - `tests/test_server.py` checks the command: the free port, the folder limit, requests from other sites and computers, opening, saving and closing a notebook, and that nothing keeps running afterwards.
 - The installed package was used in a browser that could reach only this server. The sidebar and its formulas showed, and a notebook could be saved, opened, changed, saved again and closed.
-- Checked in Chromium on a Mac. Not checked in Safari or Firefox, or on Windows. The window for choosing a folder wasn't checked on a real screen. Typing the folder was.
+- All 29 tables were copied in Chromium and matched what the page showed. Five of them, with and without full screen, were also copied in Firefox and in WebKit, the engine of Safari. Pasting into Excel, Google Sheets and Word wasn't checked.
+- Everything else was checked in Chromium on a Mac. Not checked in Safari itself or on Windows. The window for choosing a folder wasn't checked on a real screen. Typing the folder was.

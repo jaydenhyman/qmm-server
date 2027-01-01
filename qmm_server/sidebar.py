@@ -602,6 +602,7 @@ const icon = (path, props) => h(SvgIcon, props, h('path', { d: path }));
 const EXPAND = 'M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z';
 const REFRESH = 'M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z';
 const FULL_SCREEN = 'M7 14H5v5h5v-2H7zm-2-4h2V7h3V5H5zm12 7h-3v2h5v-5h-2zM14 5v2h3v3h2V5z';
+const COPY = 'M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z';
 const CLOSE = 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z';
 
 /** Text or HTML with its $formulas$ drawn by MathJax. */
@@ -619,11 +620,53 @@ function Formulas({ text, html, inline }) {
   return h('span', { ref, style: { display: inline ? 'inline' : 'block' } });
 }
 
+/** A table as the page shows it, with tabs between the cells. Arrows are the only formulas in tables. */
+const tabbed = (html) => {
+  const { rows } = new DOMParser().parseFromString(html, 'text/html').querySelector('table');
+  const words = (cell) => cell.textContent.replace(/\s+/g, ' ')
+    .replaceAll('$\\rightarrow$', '→').replaceAll('$\\multimap$', '⊸');
+  return Array.from(rows, (row) => Array.from(row.cells, words).join('\t')).join('\n');
+};
+
+const copyText = async (text) => {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch { // browsers have no clipboard for a page from another computer without https, but still copy this way
+    let copied = false;
+    const put = (event) => {
+      event.clipboardData.setData('text/plain', text);
+      event.preventDefault();
+      copied = true;
+    };
+    document.addEventListener('copy', put);
+    document.execCommand('copy');
+    document.removeEventListener('copy', put);
+    if (!copied) throw Error('The browser did not copy');
+  }
+};
+
+/** Sits in the empty strip above a table, so the table stays where it was. */
+function CopyTable({ html }) {
+  const [note, setNote] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setNote(''), 1500);
+    return () => clearTimeout(timer);
+  }, [note]);
+  const copy = () => copyText(tabbed(html)).then(() => setNote('Copied'), () => setNote('Could not copy'));
+  return h(Stack, {
+    direction: 'row', alignItems: 'center', sx: { position: 'absolute', top: 0, right: '1rem', height: '1rem' },
+  },
+  h(Typography, { role: 'status', variant: 'caption', color: 'text.secondary' }, note),
+  h(IconButton, { onClick: copy, title: 'Copy table', sx: { p: '5px', mr: '-5px' } }, icon(COPY, { sx: { fontSize: 14 } })));
+}
+
 function Result({ response }) {
   if (response?.type === 'text/plain') return h('div', null, h('pre', null, h(Formulas, { text: response.data })));
   if (response?.type === 'application/json') return h('pre', null, JSON.stringify(response, null, 2));
   if (response?.type === 'text/html') {
-    return h(Formulas, { html: `<div class="table-container">${response.data}</div>` });
+    return h(Box, { sx: { position: 'relative' } },
+      h(Formulas, { html: `<div class="table-container">${response.data}</div>` }),
+      h(CopyTable, { html: response.data }));
   }
   return null;
 }
@@ -806,7 +849,7 @@ function render({ model, el }) {
   frame.style.cssText = model.get('fill')
     ? 'position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff'
     : 'display:block;width:100%;height:80vh;border:0;background:#fff';
-  frame.allow = 'fullscreen';
+  frame.allow = 'clipboard-write; fullscreen';
   frame.srcdoc = model.get('page');
   frame.onload = () => frame.contentWindow.start?.({
     sections: model.get('sections'), analyse, onOpen: framed ? undefined : (next) => { opened = next; },
@@ -815,6 +858,13 @@ function render({ model, el }) {
   if (model.get('fill') && frame.showPopover) { // above marimo's own menu
     frame.popover = 'manual';
     frame.showPopover();
+    // Firefox puts it below marimo's page when full screen ends. Chrome does not, and crashes if it is shown again here.
+    document.onfullscreenchange = () => {
+      const top = frame.getRootNode().elementFromPoint(innerWidth / 2, innerHeight / 2);
+      if (document.fullscreenElement || top === frame) return;
+      frame.hidePopover();
+      frame.showPopover();
+    };
   }
   // Live updates stay off, as in the original. Subscribing only stops Digraph Builder's own "Model changed" notice.
   if (framed) window.parent.postMessage({ type: 'digraph-builder:subscribe', autoRefresh: true }, '*');
