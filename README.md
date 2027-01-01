@@ -1,8 +1,10 @@
 # QMM Server
 
-A server to connect the Digraph Builder web app to the `qmm` Python package. An example Jupyter notebook is also included to document model analyses. Copy this repository to a local folder and follow the steps below.
+Digraph Builder and its qualitative analysis sidebar on your own computer, with one command. The analyses come from the `qmm` Python package and run in a [marimo](https://marimo.io) notebook. You can also open, change and save notebooks of your own beside the canvas.
 
-## Install `uv` package manager
+## Start
+
+Install `uv`, which needs no administrator rights.
 
 Windows
 
@@ -16,100 +18,117 @@ Mac and Linux
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-## Run server
-
-Direct from GitHub:
+Then run:
 
 ```sh
-uvx --from git+https://github.com/jaydenhyman/qmm-server server
+uvx --from git+https://github.com/jaydenhyman/qmm-server@classic-sidebar-marimo qmm-server
 ```
 
-Or from the development branch:
+Your browser opens the analysis sidebar. Save a model in Digraph Builder, and open it with **Open model**.
+
+The first start takes about a minute, because it downloads Python and the packages. The sidebar can then show only an hourglass for half a minute while your computer checks them. Later starts take a few seconds. Press Ctrl+C in the terminal to stop.
+
+From version 0.2.0 on PyPI, the command is `uvx qmm-server`, and Digraph Builder opens with the sidebar beside the canvas.
+
+### Options
+
+| Option | What it does |
+| --- | --- |
+| `--folder PATH` | The folder of your notebooks. Otherwise it is the one you chose last. |
+| `--port NUMBER` | The port. Without it, the server uses 3400 or the next free one. |
+| `--host 0.0.0.0` | Lets other computers on your network see the sidebar. Otherwise only your computer can. |
+| `--no-browser` | Doesn't open the browser. |
+
+### Notebooks
+
+With Digraph Builder, the Analysis tab has buttons to open, save and close a notebook. The first time, choose a folder. The server reads and writes notebooks only in that folder.
+
+- **Open** starts a notebook beside the canvas. Press the yellow Run button to run it. `uv` installs the packages that the notebook lists, apart from your other Python packages.
+- **Save** writes your changes to the file. With the QMM analysis showing, it saves a copy for you to change.
+- **Close** saves the notebook, stops it and returns to the QMM analysis.
+
+Open only notebooks that you trust. The folder limits the server, but the code in a notebook can do anything that you can do on your computer.
+
+These buttons work only in a browser on the computer that runs the server. Other computers can use the QMM analysis.
+
+### Without an internet connection
+
+Install the command once, so that it doesn't look for a newer version at each start:
 
 ```sh
-uvx --from git+https://github.com/jaydenhyman/qmm-server@development server
+uv tool install git+https://github.com/jaydenhyman/qmm-server@classic-sidebar-marimo
 ```
 
-Or download and run locally:
+Then start it with `qmm-server`. After the first start, it works without an internet connection. A notebook of your own needs a connection the first time it opens, and again if you add packages to it.
 
-1) Go to <https://github.com/jaydenhyman/qmm-server>
-2) Click **Code**, then **Download ZIP**
-3) Unzip it and copy the folder path for the steps below
+## The sidebar by itself
+
+`qmm_server/sidebar.py` is the whole sidebar in one notebook. It runs without the server:
 
 ```sh
-cd "path/to/qmm-server/folder" && uv run server
+uvx marimo run --sandbox --trusted https://raw.githubusercontent.com/jaydenhyman/qmm-server/classic-sidebar-marimo/qmm_server/sidebar.py
 ```
 
-In Digraph Builder (`https://www.digraphbuilder.com`), open the analysis tab in the sidebar, add a server name (for example, "QMM") with the URL `http://localhost:3400` and press refresh.
-
-## Analysis sidebar without a server
-
-`sidebar.py` is the analysis sidebar as one [marimo](https://marimo.io) notebook. It shows the same analyses and results as the original sidebar, with no server to set up. Install `uv` as above, then run:
-
-```sh
-uvx marimo run --sandbox --trusted https://raw.githubusercontent.com/jaydenhyman/qmm-server/marimo-sidebar/sidebar.py
-```
-
-With `--trusted`, marimo runs the notebook from GitHub without first offering to put it in a Docker container. The first start takes about a minute, because it downloads Python and the packages. Your browser then opens the sidebar. Save a model in Digraph Builder, and open it with **Open model**.
-
-To read or change the analyses, download `sidebar.py` and open it in the editor. Press the yellow Run button to start it:
+With `--trusted`, marimo runs the notebook from GitHub without first offering to put it in a Docker container. To read or change the analyses, download the file and open it in the editor:
 
 ```sh
 uvx marimo edit --sandbox sidebar.py
 ```
 
-### Beside the canvas
+- [What matches the original sidebar and what differs](docs/classic-sidebar-spec.md)
+- [Why it is built this way](docs/classic-sidebar-marimo-plan.md)
 
-This needs a version of Digraph Builder whose Analysis tab shows notebooks. Start the notebook on a fixed port:
+## Work on this repository
 
-```sh
-uvx marimo run --sandbox sidebar.py --headless --port 2788
-```
-
-Then choose **Notebook at a URL…** in the Analysis tab and enter `http://localhost:2788`.
-
-To start a build of Digraph Builder and the sidebar together:
+Start the server from the code in this folder:
 
 ```sh
-python3 scripts/view.py path/to/digraph-builder/build
+uv run qmm-server
 ```
 
-Open `http://localhost:4288/?notebook=classic`. Other computers on your network can open it too, with your computer's address in place of `localhost`. Use `--port` and `--notebook-port` to change the ports.
+Digraph Builder isn't in this repository. To include it, build it and copy the result to `qmm_server/builder`. Git ignores that folder, but `uv build --wheel` puts it in the package:
 
-### Notes
+```sh
+cp -R path/to/digraph-builder/build qmm_server/builder
+uv build --wheel
+```
 
-- [What matches the original and what differs](docs/classic-sidebar-spec.md)
-- [Why it is one notebook](docs/classic-sidebar-marimo-plan.md)
+Test the server:
 
-The command to compare the notebook with the original server is at the top of `tests/test_parity.py`.
+```sh
+uv run --with pytest pytest tests/test_server.py
+```
+
+The command to compare the sidebar with the original server is at the top of `tests/test_parity.py`.
+
+## The web API
+
+The original sidebar gets its results from a web API, `server.py`. Download this repository to run it. It needs Python 3.13 or earlier:
+
+```sh
+cd "path/to/qmm-server/folder" && uv run --python 3.12 --extra api server.py
+```
+
+In Digraph Builder (`https://www.digraphbuilder.com`), open the analysis tab in the sidebar, add a server name (for example, "QMM") with the URL `http://localhost:3400` and press refresh.
 
 ## Using Jupyter
 
-Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
-
 ```sh
-cd "path/to/qmm-server/folder" && uv sync && uv run jupyter lab
+cd "path/to/qmm-server/folder" && uv run --extra api --with jupyterlab jupyter lab
 ```
 
-When running a notebook, ensure that the "QMM" kernel is selected.
-
-## QMM development for experimental features
-
-Install Python, dependencies, Jupyter, create a kernel and run Jupyter Lab:
+With the experimental features of `qmm`:
 
 ```sh
-cd "path/to/qmm-server/folder" && uv sync && uv pip install git+https://github.com/jaydenhyman/qmm.git@development
-uv run jupyter lab
+cd "path/to/qmm-server/folder" && uv run --extra api --with jupyterlab --with git+https://github.com/jaydenhyman/qmm.git@development jupyter lab
 ```
-
-When creating a new notebook, select the "QMM Environment" kernel.
 
 ## Dependency issues
 
 Run the following if there are dependency issues:
 
 ```sh
-uv sync --no-cache
+uv sync --no-cache --python 3.12 --extra api
 ```
 
 ## Deploying a remote server
@@ -123,6 +142,10 @@ Remote deployment for accessing the API remotely. Not needed if running locally.
 #### Basic commands
 
 ```sh
+# Install the web API and Zappa
+uv sync --python 3.12 --extra api --extra dev
+source .venv/bin/activate
+
 # Setup and Deploy
 zappa init
 zappa deploy dev

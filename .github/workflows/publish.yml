@@ -18,6 +18,8 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: "pyproject.toml"
+      - name: Check that the package will contain Digraph Builder
+        run: test -f qmm_server/builder/index.html
       - name: Build package
         run: |
           uv venv

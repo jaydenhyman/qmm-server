@@ -1,29 +1,36 @@
 [build-system]
-requires = ["setuptools>=42", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "qmm-server"
-version = "0.1.4"
-description = "QMM Server"
+version = "0.2.0"
+description = "Digraph Builder with the QMM analysis sidebar, on your own computer"
 readme = "README.md"
-requires-python = ">=3.9"
-dependencies = [
+requires-python = ">=3.11"
+# The server finds, checks and saves notebooks with parts of this version of marimo. The notebooks list their own packages.
+dependencies = ["marimo==0.26.1"]
+
+[project.scripts]
+qmm-server = "qmm_server.app:main"
+
+[project.optional-dependencies]
+# server.py, the web API of the original sidebar
+api = [
     "qmm-core==0.4.13",
     "Flask==2.3.2",
     "flask-restplus==0.13.0",
     "flask-cors==3.0.10",
-]
-
-[project.scripts]
-qmm-server = "server:main"
-
-[project.optional-dependencies]
-dev = [
     "werkzeug==3.0.4",
     "setuptools",
-    "zappa",
 ]
+dev = ["zappa"]
 
 [tool.setuptools]
-py-modules = ["server"]
+packages = ["qmm_server"]
+
+[tool.setuptools.package-data]
+qmm_server = ["libraries/**/*", "builder/**/*"]
+
+[tool.ruff]
+line-length = 120

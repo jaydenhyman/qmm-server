@@ -1,37 +1,47 @@
 # Moving the classic analysis sidebar to marimo
 
-## Recommendation
+## Decision
 
-Use one marimo notebook, `sidebar.py`, that lists its own packages. It replaces the server and the original sidebar page. A colleague installs `uv` and runs one command:
+From the first release on PyPI, everything starts with one command on the person's own computer:
 
 ```sh
-uvx marimo run --sandbox sidebar.py
+uvx qmm-server
 ```
 
-It's one file to send, it pins the exact versions behind the original results, and anyone can read or change an analysis in it with `marimo edit`.
+It serves a built copy of Digraph Builder and the analysis notebook from the same local address, then opens the browser. The notebook that opens is the classic sidebar, with the same controls, look and numbers.
 
-## Options
+<https://www.digraphbuilder.com> stays the public place to draw models. When its Analysis tab finds no local server, it tells people to run `uvx qmm-server`.
 
-| Option | For | Against |
-| --- | --- | --- |
-| **One notebook with its own packages** | One file and one command. Exact versions of Python, qmm-core and NumPy. The calculations are in view and can be edited. No address to type in. | Each person needs `uv` and a first download, about a minute. Each person runs their own copy unless one is hosted. |
-| **qmm-server serves the notebook in place of its endpoints** | Keeps the command colleagues already know. One install for both. | The same notebook with a package around it. Each change needs a release on PyPI, and the notebook is harder to open and edit. |
-| **marimo in the browser (WASM)** | Nothing to install, only a link. | Doesn't work with this version of qmm-core, which needs NumPy 1 and numba. The browser version of Python has NumPy 2 and no numba. |
-| **Notebook that calls a small API** | Smallest change to the server. | Two programs to run, and the notebook hides the calculations, which is the reason to move. |
+## Why one local command
 
-The browser option becomes worthwhile once qmm-core runs without numba and with NumPy 2. The notebook would then need little change.
+- **Browsers don't get in the way.** A public https page that talks to a server on your computer runs into rules about cross-site requests, private networks, mixed content and frames. They differ between browsers and keep changing. With one local address, none of them apply.
+- **It works on locked-down computers.** `uv` installs without administrator rights. The first start downloads everything, and later starts work without an internet connection.
+- **People can change the analysis.** They can open, save and close notebooks beside the canvas, and each notebook lists its own packages.
+- **Results stay the same.** The classic notebook pins the exact versions behind the original results. They are installed separately from the server's own packages.
+
+## Options that were not chosen
+
+| Option | Why not |
+| --- | --- |
+| The notebook by itself, with `uvx marimo run` | Still works, but has no canvas beside it. To connect it to the public Digraph Builder brings the browser rules back. |
+| The notebook in the browser (WASM) | This version of qmm-core needs NumPy 1 and numba. The browser version of Python has NumPy 2 and no numba. |
+| A notebook that calls the old web API | Two programs to run, and the notebook hides the calculations. |
+| One shared server on the internet | Needs limits on what a model can use first, and can't let people run their own notebooks safely. |
 
 ## How it works
 
-- The calculations are in the notebook, one cell for each group of sections. Each section states its title, description, calculation and settings together.
-- The page in the sidebar uses the same versions of React, MUI, MathJax and Bulma as the original, so it looks the same. marimo's own accordions and tables would look different.
-- Digraph Builder shows the notebook in its Analysis tab and sends the model when the notebook asks. The notebook asks at each calculation, as the original did.
-- marimo serves everyone who opens it from one Python process. The notebook gives each calculation its own random numbers, so people don't change each other's simulations.
+- `qmm_server/app.py` serves Digraph Builder and passes requests on to marimo. Each notebook is a marimo process of its own, with its own packages, and only the server has the password to it.
+- `qmm_server/sidebar.py` is the classic sidebar: one cell for each group of sections, with the calculation in view. Its page uses the same versions of React, MUI, MathJax and Bulma as the original. Copies of them are in `qmm_server/libraries`, so that no internet connection is needed.
+- Digraph Builder sends the model when the notebook asks, at each calculation, as the original did.
+- The server listens only on `127.0.0.1` unless `--host` says otherwise. It uses port 3400, or the next free one.
+- It reads and writes notebooks only in the folder that the person chose. It refuses links that lead out of the folder, and never saves a copy over a file that is already there.
+- A notebook can run any code, so the buttons to open, save and close work only in a browser on the same computer. Requests from other websites are refused.
+- When the server stops, it saves the open notebook and stops marimo with everything it started.
 
-## How colleagues open it
+## What remains
 
-1. **With a saved model, today.** Run the command, save a model from Digraph Builder, and open it with **Open model**. This works with the public Digraph Builder.
-2. **Beside the canvas.** Needs a version of Digraph Builder whose Analysis tab shows notebooks. The public site doesn't have this yet.
-3. **Hosted.** Run the notebook on a server and list it in Digraph Builder, so that colleagues install nothing. It needs limits first: a model that can never be stable keeps a simulation running until the notebook stops.
-
-Option 2 is the closest match to what colleagues have now. Publishing the newer Digraph Builder is the one step that remains for it.
+1. Settle how the build of Digraph Builder gets into the package. It isn't in this repository, and the release workflow stops without it.
+2. Make the first release on PyPI.
+3. Update the public Digraph Builder after that release, with the new Analysis tab.
+4. Keep the old web API until then, because the current Analysis tab uses it. `server.py` is still here, but the `qmm-server` command no longer starts it.
+5. Settle the licence, which differs between `development` and `main`.

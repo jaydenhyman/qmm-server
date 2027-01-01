@@ -20,6 +20,7 @@ __generated_with = "0.26.1"
 app = marimo.App(width="full", app_title="QMM analysis")
 
 with app.setup(hide_code=True):
+    import os
     import sys
     import threading
     import traceback
@@ -563,6 +564,7 @@ def _(abundance, extensions, feedback_paths, life_expectancy, stability, structu
 
 @app.cell(hide_code=True)
 def _():
+    _libraries = "https://cdn.jsdelivr.net/npm"
     # The page inside the sidebar. It loads the versions of React, MUI, MathJax and Bulma the original used.
     page = r"""<!doctype html>
 <html lang="en">
@@ -579,7 +581,7 @@ def _():
 <script crossorigin="anonymous" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script crossorigin="anonymous" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script crossorigin="anonymous" integrity="sha384-oPqK/uK2yM+33o3n338j/A1drYoXgW+WZ6dI4ZRU2tRyR0SuW7P8Ey2h6vp8B7R6" src="https://cdn.jsdelivr.net/npm/@mui/material@5.16.0/umd/material-ui.production.min.js"></script>
-<script crossorigin="anonymous" integrity="sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
+<script crossorigin="anonymous" integrity="sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
 <div id="root">The sidebar needs an internet connection to load its page.</div>
@@ -751,7 +753,7 @@ window.start = (options) => ReactDOM.createRoot(document.getElementById('root'))
 </script>
 </body>
 </html>
-"""
+""".replace(_libraries, os.environ.get("QMM_LIBRARIES", _libraries))  # qmm-server has its own copies
     return (page,)
 
 
