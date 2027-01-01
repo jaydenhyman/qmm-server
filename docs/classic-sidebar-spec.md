@@ -32,6 +32,7 @@ The original is the Analysis tab of digraph-builder at `5a6d407` with qmm-server
 - [x] Numerical simulations never finish for a model that can't be stable, as in the original. Stop the notebook to end one.
 - [ ] Two numerical simulations that run together each give the same numbers as when they run alone. In the original they disturb each other, so the numbers change from run to run.
 - [ ] Descriptions are in the sans serif font from the start. The original shows them in Times until the first table loads.
+- [ ] Error text such as "Invalid model." is in a grey box from the start. The original shows it on white until the first table loads.
 - [ ] Some formulas differ in size by less than a pixel.
 
 The numerical simulation of matrix stability has no fixed seed in the original or here, so its percentages vary slightly between runs in both.
