@@ -47,10 +47,10 @@ In Digraph Builder (`https://www.digraphbuilder.com`), open the analysis tab in 
 `sidebar.py` is the analysis sidebar as one [marimo](https://marimo.io) notebook. It shows the same analyses and results as the original sidebar, with no server to set up. Install `uv` as above, then run:
 
 ```sh
-uvx marimo run --sandbox https://raw.githubusercontent.com/jaydenhyman/qmm-server/marimo-sidebar/sidebar.py
+uvx marimo run --sandbox --trusted https://raw.githubusercontent.com/jaydenhyman/qmm-server/marimo-sidebar/sidebar.py
 ```
 
-The first start takes about a minute, because it downloads Python and the packages. Your browser then opens the sidebar. Save a model in Digraph Builder, and open it with **Open model**.
+With `--trusted`, marimo runs the notebook from GitHub without first offering to put it in a Docker container. The first start takes about a minute, because it downloads Python and the packages. Your browser then opens the sidebar. Save a model in Digraph Builder, and open it with **Open model**.
 
 To read or change the analyses, download `sidebar.py` and open it in the editor. Press the yellow Run button to start it:
 
